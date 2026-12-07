@@ -1,7 +1,7 @@
 {
   // Editor/type-check config for modification/. Dependencies and upstream's types live in
   // build/ (run `npm run build` first), so resolve them from there. Not shipped.
-  "include": ["modification/src/**/*", "build/raycast-env.d.ts"],
+  "include": ["modification/src/**/*", "personal/src/**/*", "build/raycast-env.d.ts"],
   "compilerOptions": {
     "lib": ["ES2023"],
     "module": "commonjs",
@@ -14,8 +14,8 @@
     "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",
     "resolveJsonModule": true,
-    // Merge with build/src so `import … from '../api-jxa'` in modification/src/tags resolves.
-    "rootDirs": ["modification/src", "build/src"],
+    // Merge with build/src so `import … from '../api-jxa'` in overlay src resolves.
+    "rootDirs": ["modification/src", "personal/src", "build/src"],
     "types": ["node"],
     "typeRoots": ["./build/node_modules/@types"],
     "paths": {

@@ -22,10 +22,11 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
 ## Rules
 
 - `build/` and `.cache/` are generated and gitignored. Never edit `build/`; change
-  `modification/` and run `npm run build`.
+  `modification/` (or `personal/`) and run `npm run build` / `npm run personal`.
 - Keep `modification/` additive and upstream-friendly (Raycast conventions, a
   CHANGELOG entry using `{PR_MERGE_DATE}`, MIT, existing contributors kept). Don't edit
-  existing Things files unless needed.
+  existing Things files unless needed. Put local-only experiments in `personal/`; publish
+  never includes it.
 - `UPSTREAM` is written by `scripts/build.mts`; don't edit it by hand.
 - Tests live in `tests/` (vitest) and import from `../build/src`. They must not go
   into `modification/`.
@@ -36,11 +37,12 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
 ## Build notes
 
 - `npm run build` compiles `build/` and refreshes Raycast (via a short `ray develop`
-  start/stop), so commands removed by `npm run build:vanilla` disappear from Raycast.
-  `npm test` only assembles (`--no-compile`).
-- `npm run dev` (also `dev:latest`, `dev:vanilla`) keeps `ray develop` running and mirrors
-  `modification/` into `build/`. While it runs, every build/test script refuses to start
-  (rebuilding `build/` under it breaks it). Don't start it from an agent session; it never exits.
+  start/stop), so commands removed by `npm run build -- --vanilla` disappear from Raycast.
+  Pass flags with `npm run build -- --latest` / `--vanilla` / `--personal`. `npm test`
+  only assembles (`--no-compile`) and never includes `personal/`.
+- `npm run dev` / `npm run personal` keep `ray develop` running and mirror overlay saves
+  into `build/`. While either runs, every build/test script refuses to start (rebuilding
+  `build/` under it breaks it). Don't start them from an agent session; they never exit.
 - `ray build` alone doesn't tell Raycast anything; stale commands then show
   "Missing executable".
 

@@ -11,4 +11,4 @@
 ## Meta
 
 - [x] Streamline scripts by using `--` (e.g., npm run build -- --vanilla)
-- [ ] Add a personal folder and script for using features that have not been released to the official Things Raycast extension
+- [x] Add a personal folder and script for using features that have not been released to the official Things Raycast extension

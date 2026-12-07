@@ -2,10 +2,11 @@
   "name": "things-raycast-workspace",
   "private": true,
   "type": "module",
-  "description": "Workspace for contributing changes to the Raycast Things extension: modification/ + pinned upstream = build/",
+  "description": "Workspace for contributing changes to the Raycast Things extension: overlays + pinned upstream = build/",
   "scripts": {
     "build": "node scripts/build.mts",
     "dev": "node scripts/build.mts --dev",
+    "personal": "node scripts/build.mts --dev --personal",
     "lint": "npm --prefix build run lint",
     "publish": "node scripts/publish.mts",
     "format": "prettier --write .",
