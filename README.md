@@ -15,7 +15,7 @@ upstream extensions/things @ UPSTREAM  +  modification/   --build-->   build/   
 | `build/` | Generated (gitignored): upstream at the pinned commit plus `modification/`. Run and publish from here. |
 | `UPSTREAM` | The upstream commit `build/` is based on. |
 | `tests/` | Vitest regression tests that run against `build/`. They never ship with the extension. |
-| `scripts/build.mjs` | Generates `build/`. |
+| `scripts/build.mts` | Generates `build/`, compiles it and refreshes Raycast. Needs Node 22.18+ (runs TypeScript natively). |
 
 ## Commands
 
@@ -24,14 +24,16 @@ npm install           # test tooling only
 npm run build         # build/ from the pinned upstream commit
 npm run build:latest  # move the pin to upstream main, then build
 npm run build:vanilla # plain upstream at the pinned commit, without modification/
-npm test              # builds first, then runs the tests
+npm test              # assembles build/ (no compile), then runs the tests
 ```
 
-`--vanilla` also combines with `--latest` or a ref
-(`node scripts/build.mjs --vanilla --latest`). Rebuild without it to get the
-modified extension back; `npm test` always builds the modified one.
+Every build also compiles `build/` and tells Raycast to reload the extension, so
+removed commands (e.g. View Tags after `build:vanilla`) disappear from Raycast.
+Pass `--no-compile` to only assemble `build/`. `--vanilla` combines with `--latest`
+or a ref (`node scripts/build.mts --vanilla --latest`). Rebuild without it to get the
+modified extension back; `npm test` always assembles the modified one.
 
-Run the extension: `cd build && npm install && npm run dev`.
+For live reload while editing: `cd build && npm run dev`.
 
 ## What goes in `modification/`
 

@@ -22,7 +22,7 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
 ## Design
 
 `build/` (gitignored) = upstream `extensions/things` at the commit in `UPSTREAM` +
-`modification/`. Built by `scripts/build.mjs`. See README for overlay rules.
+`modification/`. Built by `scripts/build.mts`. See README for overlay rules.
 
 Why a build step: `npm run publish` replaces the whole `extensions/things` folder in
 the fork (read from minified CLI code; not run), so the folder submitted must be full

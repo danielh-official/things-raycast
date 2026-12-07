@@ -4,14 +4,15 @@
   "type": "module",
   "description": "Workspace for contributing changes to the Raycast Things extension: modification/ + pinned upstream = build/",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:latest": "node scripts/build.mjs --latest",
-    "build:vanilla": "node scripts/build.mjs --vanilla",
-    "pretest": "npm run build",
+    "build": "node scripts/build.mts",
+    "build:latest": "node scripts/build.mts --latest",
+    "build:vanilla": "node scripts/build.mts --vanilla",
+    "pretest": "node scripts/build.mts --no-compile",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@types/node": "26.6.11",
     "dayjs": "^1.11.13",
     "vitest": "^3.2.4"
   }

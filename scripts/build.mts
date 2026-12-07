@@ -2,10 +2,15 @@
 // Builds build/ = upstream raycast/extensions `extensions/things` (at the commit in
 // UPSTREAM) + everything in modification/.
 //
-//   node scripts/build.mjs            build from the commit pinned in UPSTREAM
-//   node scripts/build.mjs --latest   resolve upstream main, update UPSTREAM, then build
-//   node scripts/build.mjs <ref>      same as --latest but for a branch, tag or SHA
-//   node scripts/build.mjs --vanilla  skip modification/: build plain upstream (combines with the above)
+//   node scripts/build.mts            build from the commit pinned in UPSTREAM
+//   node scripts/build.mts --latest   resolve upstream main, update UPSTREAM, then build
+//   node scripts/build.mts <ref>      same as --latest but for a branch, tag or SHA
+//   node scripts/build.mts --vanilla  skip modification/: build plain upstream (combines with the above)
+//   node scripts/build.mts --no-compile  only assemble build/; skip the Raycast compile step
+//
+// Unless --no-compile is given, the result is also compiled and Raycast is told to
+// reload the extension (see compileAndRefreshRaycast), so commands that were removed
+// disappear from Raycast.
 //
 // Overlay rules for modification/:
 //   package.json   merged into upstream's: objects merge recursively, arrays append
@@ -15,7 +20,7 @@
 //   patches/*.patch  applied with `git apply`, in filename order. Avoid if possible;
 //                  additive changes never conflict with upstream.
 //   anything else  copied over build/, replacing upstream files of the same path.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import {
   cpSync,
   existsSync,
@@ -40,18 +45,19 @@ const modDir = join(root, 'modification');
 const buildDir = join(root, 'build');
 const cacheDir = join(root, '.cache');
 
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
+const git = (cwd: string, ...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
 // ---- 1. Resolve which upstream commit to build from -------------------------
 const args = process.argv.slice(2);
 const vanilla = args.includes('--vanilla');
-const arg = args.find((a) => a !== '--vanilla');
-let ref = arg === '--latest' ? 'main' : arg;
+const compile = !args.includes('--no-compile');
+const arg = args.find((a) => !['--vanilla', '--no-compile'].includes(a));
+let ref: string | undefined = arg === '--latest' ? 'main' : arg;
 const pinned = existsSync(pinFile) ? readFileSync(pinFile, 'utf8').trim() : '';
 if (!ref && !pinned) ref = 'main';
 
 // ---- 2. Fetch the upstream folder (cached per commit) -----------------------
-function fetchUpstream(refToFetch) {
+function fetchUpstream(refToFetch: string): string {
   mkdirSync(cacheDir, { recursive: true });
   const work = mkdtempSync(join(tmpdir(), 'things-upstream-'));
   try {
@@ -69,7 +75,7 @@ function fetchUpstream(refToFetch) {
   }
 }
 
-let sha;
+let sha: string;
 if (ref) {
   console.log(`Fetching ${UPSTREAM_SUBDIR} @ ${ref} ...`);
   sha = fetchUpstream(ref);
@@ -94,7 +100,7 @@ cpSync(join(cacheDir, sha), buildDir, { recursive: true });
 // ---- 4. Overlay modification/ -----------------------------------------------
 const SKIP = new Set(['.gitkeep', 'package.json', 'CHANGELOG.md', 'patches']);
 
-function* walk(dir) {
+function* walk(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) yield* walk(full);
@@ -114,14 +120,15 @@ if (existsSync(modDir) && !vanilla) {
   // package.json: deep merge
   const modPkg = join(modDir, 'package.json');
   if (existsSync(modPkg)) {
-    const merge = (base, extra) => {
+    type Json = Record<string, unknown>;
+    const merge = (base: unknown, extra: unknown): unknown => {
       if (Array.isArray(base) && Array.isArray(extra)) {
         const seen = new Set(base.map((v) => JSON.stringify(v)));
         return [...base, ...extra.filter((v) => !seen.has(JSON.stringify(v)))];
       }
       if (base && extra && typeof base === 'object' && typeof extra === 'object' && !Array.isArray(base)) {
-        const out = { ...base };
-        for (const [k, v] of Object.entries(extra)) out[k] = k in base ? merge(base[k], v) : v;
+        const out: Json = { ...(base as Json) };
+        for (const [k, v] of Object.entries(extra as Json)) out[k] = k in out ? merge(out[k], v) : v;
         return out;
       }
       return extra;
@@ -153,3 +160,33 @@ if (existsSync(modDir) && !vanilla) {
 }
 
 console.log(`Built build/ from upstream ${sha.slice(0, 12)}${vanilla ? ' (vanilla, no modification/)' : ' + modification/'}`);
+
+// ---- 5. Compile and tell Raycast ----------------------------------------------
+// `ray build` only writes files; Raycast keeps listing commands that no longer exist
+// ("Missing executable"). `ray develop` builds and also tells Raycast to reload the
+// extension's manifest, so run it just until the build is done, then stop it (which
+// tells Raycast that development mode ended).
+function compileAndRefreshRaycast(): Promise<void> {
+  if (!existsSync(join(buildDir, 'node_modules'))) {
+    console.log('Installing build/ dependencies ...');
+    execFileSync('npm', ['install'], { cwd: buildDir, stdio: 'inherit' });
+  }
+  return new Promise((done, fail) => {
+    const ray = spawn(join(buildDir, 'node_modules', '.bin', 'ray'), ['develop'], {
+      cwd: buildDir,
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    let built = false;
+    ray.stdout.on('data', (chunk: Buffer) => {
+      process.stdout.write(chunk);
+      if (!built && chunk.toString().includes('built extension successfully')) {
+        built = true;
+        ray.kill('SIGTERM');
+      }
+    });
+    ray.on('error', fail);
+    ray.on('close', (code) => (built ? done() : fail(new Error(`ray develop exited with code ${code} before the build finished`))));
+  });
+}
+
+if (compile) await compileAndRefreshRaycast();
