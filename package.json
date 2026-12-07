@@ -1,0 +1,14 @@
+{
+  "name": "things-raycast-workspace",
+  "private": true,
+  "description": "Fork workspace for the Raycast Things extension: vendored source in published/, regression tests in tests/",
+  "scripts": {
+    "sync": "scripts/sync-upstream.sh",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "dayjs": "^1.11.13",
+    "vitest": "^3.2.4"
+  }
+}
