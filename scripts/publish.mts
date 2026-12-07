@@ -21,7 +21,7 @@
 // after a successful publish; commit it, like UPSTREAM.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -116,22 +116,28 @@ if (dryRun) {
 }
 
 // `ray publish` pushes to the branch `ext/things` of your fork and updates the open PR from it, if there
-// is one. Ask GitHub whether there is, to word the prompt correctly. If `gh` can't tell, assume a new PR.
-// (`gh --head` also matches longer branch names such as `ext/things-tags`, so filter on the exact name.)
-function openPullRequest(): number | undefined {
+// is one. Ask GitHub the way the CLI does, to word the prompt correctly: the owner of the fork comes from the
+// CLI's fork clone (which only exists after a first publish, when there is no PR yet anyway), and the PR list
+// of the public repo needs no login. If that fails, assume a new PR.
+async function openPullRequest(): Promise<number | undefined> {
   try {
-    const args = ['pr', 'list', '--repo', 'raycast/extensions', '--head', 'ext/things', '--author', '@me'];
-    const json = execFileSync('gh', [...args, '--state', 'open', '--json', 'number,headRefName'], {
+    const forkDir = join(homedir(), '.config', 'raycast', 'public-extensions-fork');
+    const origin = execFileSync('git', ['-C', forkDir, 'remote', 'get-url', 'origin'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     });
-    return (JSON.parse(json) as { number: number; headRefName: string }[]).find((pr) => pr.headRefName === 'ext/things')
-      ?.number;
+    const owner = origin.match(/github\.com[:/]([^/]+)\//)?.[1];
+    if (!owner) return undefined;
+    const url = `https://api.github.com/repos/raycast/extensions/pulls?state=open&head=${owner}:${encodeURIComponent('ext/things')}`;
+    const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!response.ok) return undefined;
+    const pulls = (await response.json()) as { number: number; head: { ref: string; user: { login: string } } }[];
+    return pulls.find((pr) => pr.head.ref === 'ext/things' && pr.head.user.login === owner)?.number;
   } catch {
     return undefined;
   }
 }
-const existingPr = openPullRequest();
+const existingPr = await openPullRequest();
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 const answer = await rl.question(
