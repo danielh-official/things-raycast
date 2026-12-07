@@ -42,11 +42,11 @@ Paths mirror the extension. The build overlays them on upstream:
 
 ## Publishing
 
-`npm run publish` replaces the whole `extensions/things` folder in your fork of `raycast/extensions`, so a stale `build/` would revert other people's merged changes. Always rebuild from the latest upstream first:
-
 ```sh
-npm run build:latest
-cd build && npm install && npm run lint && npm run publish
+npm run publish              # open the PR
+npm run publish -- --dry-run # everything except the confirmation and the PR
 ```
+
+Publishing replaces the whole `extensions/things` folder in your fork of `raycast/extensions`, so a stale `build/` would revert other people's merged changes. The script therefore rebuilds from the latest upstream (moving the `UPSTREAM` pin; commit it afterwards), installs `build/` dependencies, runs `npm run lint` and the tests, and then asks for confirmation before running `ray publish` in `build/`. It needs an interactive terminal and a Raycast login (`npx ray login`), and refuses to run while a dev session is active.
 
 The publish step from a gitignored folder inside this repo is untested; the Ray CLI runs git commands from the working folder, so `build/` may need its own `git init`.

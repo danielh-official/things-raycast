@@ -62,8 +62,8 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
 2. Confirm `contributors` entry `danielhaven` is the user's Raycast username.
 3. Optional: add screenshots to `modification/metadata/` (upstream has 3).
 4. Publishing (needs explicit approval):
-   - `npm run build:latest` first, or the PR may revert newer upstream changes.
-   - `cd build && npm install && npm run lint && npm run publish`.
+   - `npm run publish` does all of it (latest build so the PR can't revert newer upstream changes, install, lint, tests, confirmation prompt, `ray publish`).
+     It needs a TTY, so agents can't run it; `npm run publish -- --dry-run` is safe to run.
    - Untested from a gitignored folder inside this repo. The CLI runs git from the
      working folder, so `build/` may need its own `git init`.
    - Close PR #34451 afterward with a short note linking the new PR.

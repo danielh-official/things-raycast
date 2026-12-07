@@ -11,6 +11,7 @@
     "dev:latest": "node scripts/build.mts --dev --latest",
     "dev:vanilla": "node scripts/build.mts --dev --vanilla",
     "lint": "npm --prefix build run lint",
+    "publish": "node scripts/publish.mts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "pretest": "node scripts/build.mts --no-compile",
