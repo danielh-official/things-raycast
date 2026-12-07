@@ -14,6 +14,8 @@
     "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",
     "resolveJsonModule": true,
+    // Merge with build/src so `import … from '../api-jxa'` in modification/src/tags resolves.
+    "rootDirs": ["modification/src", "build/src"],
     "types": ["node"],
     "typeRoots": ["./build/node_modules/@types"],
     "paths": {

@@ -4,6 +4,9 @@ import { buildScript, type Command } from '../build/src/tags/jxa';
 
 const APP_ID = 'com.culturedcode.ThingsMac.beta';
 
+// Same wrapper `executeJxa` uses around `buildScript`'s body.
+const wrap = (body: string) => `JSON.stringify((function(){${body}})())`;
+
 const commands: Command[] = [
   { op: 'fetch' },
   { op: 'create', name: 'a "quoted" \\ name', parentId: null },
@@ -14,7 +17,7 @@ const commands: Command[] = [
 
 describe('buildScript', () => {
   it.each(commands)('produces parseable JavaScript for $op', (cmd) => {
-    expect(() => new Script(buildScript(cmd, APP_ID))).not.toThrow();
+    expect(() => new Script(wrap(buildScript(cmd, APP_ID)))).not.toThrow();
   });
 
   it('runs with only a JXA global in scope', () => {
@@ -26,7 +29,7 @@ describe('buildScript', () => {
       areas: collection,
       lists: { byId: () => ({ toDos: collection }) },
     };
-    const result = runInNewContext(buildScript({ op: 'fetch' }, APP_ID), {
+    const result = runInNewContext(wrap(buildScript({ op: 'fetch' }, APP_ID)), {
       Application: (id: string) => (id === APP_ID ? things : undefined),
     });
     expect(JSON.parse(result)).toEqual({
