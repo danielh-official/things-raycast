@@ -1,5 +1,7 @@
 {
-  "contributors": ["danielhaven"],
+  "contributors": [
+    "danielhaven"
+  ],
   "commands": [
     {
       "name": "view-tags",

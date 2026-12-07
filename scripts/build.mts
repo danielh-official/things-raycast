@@ -50,7 +50,8 @@ const cacheDir = join(root, '.cache');
 // `ray develop` records its pid here while it runs (extension name: "things").
 const rayPidFile = join(homedir(), '.config', 'raycast', 'extensions', 'things', 'cli.pid');
 
-const git = (cwd: string, ...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
+const git = (cwd: string, ...args: string[]): string =>
+  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
 // ---- 0. Arguments, and a guard against a running dev session ------------------
 const FLAGS = ['--vanilla', '--no-compile', '--dev'];
@@ -76,7 +77,9 @@ function runningRaySession(): number | undefined {
 
 const session = runningRaySession();
 if (session) {
-  console.error(`A Raycast dev session (ray develop, pid ${session}) is running. Stop it first (Ctrl-C in its terminal, or kill ${session}).`);
+  console.error(
+    `A Raycast dev session (ray develop, pid ${session}) is running. Stop it first (Ctrl-C in its terminal, or kill ${session}).`,
+  );
   process.exit(1);
 }
 
@@ -166,7 +169,9 @@ function applyChangelog() {
   const modLog = join(modDir, 'CHANGELOG.md');
   const upstreamLog = readFileSync(join(upstreamDir, 'CHANGELOG.md'), 'utf8');
   if (!existsSync(modLog)) return writeFileSync(join(buildDir, 'CHANGELOG.md'), upstreamLog);
-  const entries = readFileSync(modLog, 'utf8').replace(/^# .*\n+/, '').trimEnd();
+  const entries = readFileSync(modLog, 'utf8')
+    .replace(/^# .*\n+/, '')
+    .trimEnd();
   const head = upstreamLog.match(/^# .*\n+/)?.[0] ?? '';
   writeFileSync(join(buildDir, 'CHANGELOG.md'), `${head}${entries}\n\n${upstreamLog.slice(head.length)}`);
 }
@@ -174,7 +179,9 @@ function applyChangelog() {
 function applyPatches() {
   const patchDir = join(modDir, 'patches');
   if (!existsSync(patchDir)) return;
-  for (const p of readdirSync(patchDir).filter((n) => n.endsWith('.patch')).sort()) {
+  for (const p of readdirSync(patchDir)
+    .filter((n) => n.endsWith('.patch'))
+    .sort()) {
     console.log(`Applying ${p}`);
     git(buildDir, 'apply', join(patchDir, p));
   }
@@ -206,7 +213,9 @@ if (existsSync(modDir) && !vanilla) {
   applyPatches();
 }
 
-console.log(`Built build/ from upstream ${sha.slice(0, 12)}${vanilla ? ' (vanilla, no modification/)' : ' + modification/'}`);
+console.log(
+  `Built build/ from upstream ${sha.slice(0, 12)}${vanilla ? ' (vanilla, no modification/)' : ' + modification/'}`,
+);
 
 // ---- 5. Compile and tell Raycast ----------------------------------------------
 function installDependencies() {
@@ -234,7 +243,9 @@ function compileAndRefreshRaycast(): Promise<void> {
       }
     });
     ray.on('error', fail);
-    ray.on('close', (code) => (built ? done() : fail(new Error(`ray develop exited with code ${code} before the build finished`))));
+    ray.on('close', (code) =>
+      built ? done() : fail(new Error(`ray develop exited with code ${code} before the build finished`)),
+    );
   });
 }
 
@@ -255,7 +266,8 @@ function develop(): Promise<number> {
         try {
           if (rel === 'package.json') applyPackageJson();
           else if (rel === 'CHANGELOG.md') applyChangelog();
-          else if (rel.split('/')[0] === 'patches') console.log('patches/ changed: stop and re-run the dev script to apply it');
+          else if (rel.split('/')[0] === 'patches')
+            console.log('patches/ changed: stop and re-run the dev script to apply it');
           else if (!isSpecial(rel)) syncOverlayFile(rel);
           else continue;
           console.log(`synced ${rel}`);

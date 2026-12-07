@@ -2,13 +2,13 @@
 
 Workspace for contributing changes to the [Things](https://www.raycast.com/loris/things) Raycast extension. The extension's source is `extensions/things` in [raycast/extensions](https://github.com/raycast/extensions) (MIT, by loris and contributors).
 
-| Path | What it is |
-|---|---|
-| `modification/` | Only what we add or change. This is the only extension source tracked here. |
-| `build/` | Generated (gitignored): upstream at the pinned commit plus `modification/`. Run and publish from here. |
-| `UPSTREAM` | The upstream commit `build/` is based on. |
-| `tests/` | Vitest regression tests that run against `build/`. They never ship with the extension. |
-| `scripts/build.mts` | Generates `build/`, compiles it and refreshes Raycast. Needs Node 22.18+ (runs TypeScript natively). |
+| Path                | What it is                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| `modification/`     | Only what we add or change. This is the only extension source tracked here.                            |
+| `build/`            | Generated (gitignored): upstream at the pinned commit plus `modification/`. Run and publish from here. |
+| `UPSTREAM`          | The upstream commit `build/` is based on.                                                              |
+| `tests/`            | Vitest regression tests that run against `build/`. They never ship with the extension.                 |
+| `scripts/build.mts` | Generates `build/`, compiles it and refreshes Raycast. Needs Node 22.18+ (runs TypeScript natively).   |
 
 ## Commands
 
@@ -21,6 +21,8 @@ npm run dev           # same as build, then keep `ray develop` running with live
 npm run dev:latest    # same as build:latest, then live reload
 npm run dev:vanilla   # same as build:vanilla, then live reload
 npm test              # assembles build/ (no compile), then runs the tests
+npm run format        # prettier --write on everything that isn't gitignored
+npm run format:check  # same, check only
 ```
 
 Every build also compiles `build/` and tells Raycast to reload the extension, so removed commands (e.g. View Tags after `build:vanilla`) disappear from Raycast. Pass `--no-compile` to only assemble `build/`. `--vanilla` combines with `--latest` or a ref (`node scripts/build.mts --vanilla --latest`). Rebuild without it to get the modified extension back; `npm test` always assembles the modified one.
