@@ -11,25 +11,44 @@
 // can't be run by a script or an agent by accident.
 //
 // `ray publish` also runs git commands in the folder it is started from: it checks out that
-// repo's first commit and compares it with the fork's copy of the extension to find edits
-// made by others. build/ sits inside this repo, so that would act on this repo (and fail,
-// since build/ is gitignored). So the extension is published from a throwaway repo in the
-// temp folder: commit 1 is plain upstream, commit 2 adds modification/.
+// repo's commits and compares them with the fork's copy of the extension to find edits made
+// by others. build/ sits inside this repo, so that would act on this repo (and fail, since
+// build/ is gitignored). So the extension is published from a throwaway repo in the temp
+// folder (see publish-repo.mts).
+//
+// LATEST holds the commit of this repo whose modification/ was last published. The next PR's
+// commit message lists the commits that touched modification/ since then. The script writes it
+// after a successful publish; commit it, like UPSTREAM.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { createPublishRepo } from './publish-repo.mts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const buildDir = join(root, 'build');
+const latestFile = join(root, 'LATEST');
 const dryRun = process.argv.includes('--dry-run');
 
 if (!dryRun && !process.stdin.isTTY) {
   console.error('Publishing opens a public PR and asks for confirmation, so it needs an interactive terminal.');
   process.exit(1);
 }
+
+const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+
+// LATEST must say which commit was published, so modification/ has to match HEAD.
+if (git('status', '--porcelain', '--', 'modification')) {
+  const problem = 'modification/ has uncommitted changes, so LATEST would not describe what is published.';
+  if (!dryRun) {
+    console.error(`${problem} Commit them first.`);
+    process.exit(1);
+  }
+  console.warn(`Warning: ${problem}`);
+}
+const head = git('rev-parse', 'HEAD');
 
 function run(command: string, args: string[], cwd = root) {
   console.log(`\n$ ${command} ${args.join(' ')}`);
@@ -40,33 +59,6 @@ function run(command: string, args: string[], cwd = root) {
     );
     process.exit(status ?? 1);
   }
-}
-
-// A standalone repo whose first commit is upstream's extension and whose HEAD is build/.
-function createPublishRepo(upstream: string): string {
-  const dir = mkdtempSync(join(tmpdir(), 'things-publish-'));
-  const git = (...args: string[]) =>
-    execFileSync('git', ['-c', 'user.name=things-raycast', '-c', 'user.email=things-raycast@localhost', ...args], {
-      cwd: dir,
-      stdio: 'ignore',
-    });
-
-  cpSync(join(root, '.cache', upstream), dir, { recursive: true });
-  git('init', '-q');
-  git('add', '-A');
-  git('commit', '-q', '-m', `upstream raycast/extensions@${upstream}`);
-
-  for (const name of readdirSync(dir)) if (name !== '.git') rmSync(join(dir, name), { recursive: true, force: true });
-  cpSync(buildDir, dir, {
-    recursive: true,
-    filter: (source) => !['node_modules', 'raycast-env.d.ts'].includes(basename(source)),
-  });
-  git('add', '-A');
-  git('commit', '-q', '-m', 'modification');
-
-  // Dependencies are only needed for the lint run inside `ray publish`; node_modules is gitignored.
-  symlinkSync(join(buildDir, 'node_modules'), join(dir, 'node_modules'));
-  return dir;
 }
 
 // Move the pin to upstream main and assemble the modified extension (not vanilla).
@@ -82,9 +74,38 @@ console.log(`
 Ready to publish "${pkg.title}" (${commands.length} commands, contributors: ${pkg.contributors.join(', ')})
 based on raycast/extensions@${upstream.slice(0, 12)}.`);
 
-const publishDir = createPublishRepo(upstream);
+// The CLI uses the commits made since the last publish as the PR's commit message. Use this repo's
+// commits that touched modification/ since LATEST (oldest first). Without LATEST (first publish),
+// or without such commits, fall back to a single message.
+function commitMessages(): string[] {
+  if (existsSync(latestFile)) {
+    const latest = readFileSync(latestFile, 'utf8').trim();
+    try {
+      const subjects = git('log', '--reverse', '--format=%s', `${latest}..HEAD`, '--', 'modification')
+        .split('\n')
+        .filter(Boolean);
+      if (subjects.length) return subjects;
+    } catch {
+      console.warn(`Warning: LATEST (${latest}) is not in this repo's history; using a generic commit message.`);
+    }
+    return ['Update to latest upstream'];
+  }
+  const changelog = readFileSync(join(root, 'modification', 'CHANGELOG.md'), 'utf8');
+  return [changelog.match(/^## \[(.+?)\]/m)?.[1] ?? 'Update things extension'];
+}
+const messages = commitMessages();
+console.log(`Commit message: ${messages.length > 1 ? `${messages.length} commits since last publish` : messages[0]}`);
+
+const publishDir = mkdtempSync(join(tmpdir(), 'things-publish-'));
 // process.exit skips `finally`, so clean up on exit. A dry run keeps the folder for inspection.
 if (!dryRun) process.on('exit', () => rmSync(publishDir, { recursive: true, force: true }));
+createPublishRepo({
+  dir: publishDir,
+  upstreamDir: join(root, '.cache', upstream),
+  buildDir,
+  upstreamSha: upstream,
+  messages,
+});
 
 // Same checks `ray publish` starts with, but from the folder it will publish from.
 run('npx', ['ray', 'lint'], publishDir);
@@ -103,5 +124,6 @@ if (answer.trim().toLowerCase() !== 'y') {
 }
 
 run('npm', ['run', 'publish'], publishDir);
+writeFileSync(latestFile, `${head}\n`);
 console.log(`
-Next: commit the new UPSTREAM pin, and close PR #34451 (the standalone extension) with a note linking the new PR.`);
+Next: commit LATEST and the new UPSTREAM pin, and close PR #34451 (the standalone extension) with a note linking the new PR.`);

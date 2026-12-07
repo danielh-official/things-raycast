@@ -2,13 +2,14 @@
 
 Workspace for contributing changes to the [Things](https://www.raycast.com/loris/things) Raycast extension. The extension's source is `extensions/things` in [raycast/extensions](https://github.com/raycast/extensions) (MIT, by loris and contributors).
 
-| Path                | What it is                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| `modification/`     | Only what we add or change. This is the only extension source tracked here.                            |
-| `build/`            | Generated (gitignored): upstream at the pinned commit plus `modification/`. Run and publish from here. |
-| `UPSTREAM`          | The upstream commit `build/` is based on.                                                              |
-| `tests/`            | Vitest regression tests that run against `build/`. They never ship with the extension.                 |
-| `scripts/build.mts` | Generates `build/`, compiles it and refreshes Raycast. Needs Node 22.18+ (runs TypeScript natively).   |
+| Path                | What it is                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `modification/`     | Only what we add or change. This is the only extension source tracked here.                              |
+| `build/`            | Generated (gitignored): upstream at the pinned commit plus `modification/`. Run and publish from here.   |
+| `UPSTREAM`          | The upstream commit `build/` is based on.                                                                |
+| `LATEST`            | The commit of this repo whose `modification/` was last published as a PR (written by `npm run publish`). |
+| `tests/`            | Vitest regression tests that run against `build/`. They never ship with the extension.                   |
+| `scripts/build.mts` | Generates `build/`, compiles it and refreshes Raycast. Needs Node 22.18+ (runs TypeScript natively).     |
 
 ## Commands
 
@@ -49,4 +50,6 @@ npm run publish -- --dry-run # everything except the confirmation and the PR
 
 Publishing replaces the whole `extensions/things` folder in your fork of `raycast/extensions`, so a stale `build/` would revert other people's merged changes. The script therefore rebuilds from the latest upstream (moving the `UPSTREAM` pin; commit it afterwards), installs `build/` dependencies, runs `npm run lint` and the tests, and then asks for confirmation before running `ray publish` in `build/`. It needs an interactive terminal and a Raycast login (`npx ray login`), and refuses to run while a dev session is active.
 
-Don't run `ray publish` (or `npm run publish`) inside `build/` yourself. The Ray CLI runs git commands in its working folder, including checking out that repo's first commit, and `build/` sits inside this repo. The script avoids that by publishing from a throwaway git repo in the temp folder (commit 1: plain upstream, commit 2: with `modification/`); a `--dry-run` leaves it there and prints its path.
+Don't run `ray publish` (or `npm run publish`) inside `build/` yourself. The Ray CLI runs git commands in its working folder, including checking out that repo's commits, and `build/` sits inside this repo. The script avoids that by publishing from a throwaway git repo in the temp folder: a commit of plain upstream (tagged `__raycast_latest_publish_ext/things__`, because the CLI compares the tagged commit with the fork's copy to find edits by others), then one commit per commit of this repo that touched `modification/` since `LATEST`, the last one carrying `build/`. The CLI turns those into the PR's commit message. A `--dry-run` keeps the repo and prints its path.
+
+After a successful publish the script writes the current commit to `LATEST` (refusing to publish if `modification/` has uncommitted changes, so that commit really matches the PR). Commit `LATEST` and the moved `UPSTREAM` pin afterwards.

@@ -65,9 +65,13 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
    - `npm run publish` does all of it (latest build so the PR can't revert newer upstream changes, install, lint, tests, confirmation prompt, `ray publish`).
      It needs a TTY, so agents can't run it; `npm run publish -- --dry-run` is safe to run.
    - Never run `npm run publish` (or `ray publish`) from `build/` directly: the CLI runs git
-     in its working folder (checks out the repo's first commit), which here is this repo. The
-     script publishes from a throwaway repo in the temp folder instead. Its "no edits by
-     others" check was simulated, but the real publish has not been run yet.
+     in its working folder (checks out the repo's commits), which here is this repo. The
+     script publishes from a throwaway repo in the temp folder instead (`scripts/publish-repo.mts`).
+   - `LATEST` (tracked, like `UPSTREAM`) holds the commit of this repo whose `modification/` was last
+     published; the script writes it after a successful publish, so commit it. The next PR's commit
+     message lists the commits that touched `modification/` since then.
+   - First publish done: PR https://github.com/raycast/extensions/pull/34582 (`LATEST` was set by hand
+     to `c2ca7ec`, the commit that was HEAD when it was published).
    - Close PR #34451 afterward with a short note linking the new PR.
 5. Tests only cover pure code (`model.ts`); `@raycast/api` is stubbed in
    `tests/mocks/raycast-api.ts`. Extend the stub if more is tested.
