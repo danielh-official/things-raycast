@@ -7,6 +7,9 @@
     "build": "node scripts/build.mts",
     "build:latest": "node scripts/build.mts --latest",
     "build:vanilla": "node scripts/build.mts --vanilla",
+    "dev": "node scripts/build.mts --dev",
+    "dev:latest": "node scripts/build.mts --dev --latest",
+    "dev:vanilla": "node scripts/build.mts --dev --vanilla",
     "pretest": "node scripts/build.mts --no-compile",
     "test": "vitest run",
     "test:watch": "vitest"

@@ -38,6 +38,9 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
 - `npm run build` compiles `build/` and refreshes Raycast (via a short `ray develop`
   start/stop), so commands removed by `npm run build:vanilla` disappear from Raycast.
   `npm test` only assembles (`--no-compile`).
+- `npm run dev` (also `dev:latest`, `dev:vanilla`) keeps `ray develop` running and mirrors
+  `modification/` into `build/`. While it runs, every build/test script refuses to start
+  (rebuilding `build/` under it breaks it). Don't start it from an agent session; it never exits.
 - `ray build` alone doesn't tell Raycast anything; stale commands then show
   "Missing executable".
 

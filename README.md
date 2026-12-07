@@ -17,23 +17,24 @@ npm install           # test tooling only
 npm run build         # build/ from the pinned upstream commit
 npm run build:latest  # move the pin to upstream main, then build
 npm run build:vanilla # plain upstream at the pinned commit, without modification/
+npm run dev           # same as build, then keep `ray develop` running with live reload
+npm run dev:latest    # same as build:latest, then live reload
+npm run dev:vanilla   # same as build:vanilla, then live reload
 npm test              # assembles build/ (no compile), then runs the tests
 ```
 
 Every build also compiles `build/` and tells Raycast to reload the extension, so removed commands (e.g. View Tags after `build:vanilla`) disappear from Raycast. Pass `--no-compile` to only assemble `build/`. `--vanilla` combines with `--latest` or a ref (`node scripts/build.mts --vanilla --latest`). Rebuild without it to get the modified extension back; `npm test` always assembles the modified one.
 
-For live reload while editing: `cd build && npm run dev`.
+`npm run dev*` assembles `build/`, starts `ray develop` and mirrors every save in `modification/` into `build/`, so Raycast reloads as you edit. Changes to `patches/` only print a notice; stop and re-run to apply them. Stop it with Ctrl-C. Only one `ray develop` session can exist for the extension, so every `build*`, `dev*` and `npm test` run refuses to start while one is running.
 
 ## What goes in `modification/`
 
 Paths mirror the extension. The build overlays them on upstream:
 
 - **New files** (`src/...`, `assets/...`) are copied in. Prefer purely additive changes.
-- **`package.json`** is merged into upstream's. Objects merge, arrays append
-  (commands, contributors), scalars override.
+- **`package.json`** is merged into upstream's. Objects merge, arrays append (commands, contributors), scalars override.
 - **`CHANGELOG.md`** entries are inserted under upstream's title.
-- **`patches/*.patch`** are applied with `git apply`. Use only when an existing file
-  must change; they break if upstream edits the same lines.
+- **`patches/*.patch`** are applied with `git apply`. Use only when an existing file must change; they break if upstream edits the same lines.
 - A modified file at the same path as an upstream file replaces it entirely.
 
 ## Publishing
