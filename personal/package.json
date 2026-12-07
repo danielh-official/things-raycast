@@ -1,0 +1,11 @@
+{
+  "commands": [
+    {
+      "name": "show-undated-list",
+      "title": "Show Undated List",
+      "subtitle": "Things",
+      "description": "Anytime to-dos that have no When date (excludes items also on Today).",
+      "mode": "view"
+    }
+  ]
+}

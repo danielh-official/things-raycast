@@ -7,6 +7,7 @@
 - [ ] Key-value pairs in item notes for organizing todos
 - [ ] Journaling in notes
 - [ ] Command: see all todos, sorted by options like last created at ascending
+- [x] Show Undated List (Anytime without a When date) — in `personal/`
 
 ## Meta
 
