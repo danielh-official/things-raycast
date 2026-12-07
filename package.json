@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:latest": "node scripts/build.mjs --latest",
+    "build:vanilla": "node scripts/build.mjs --vanilla",
     "pretest": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest"

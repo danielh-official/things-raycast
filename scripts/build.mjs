@@ -5,6 +5,7 @@
 //   node scripts/build.mjs            build from the commit pinned in UPSTREAM
 //   node scripts/build.mjs --latest   resolve upstream main, update UPSTREAM, then build
 //   node scripts/build.mjs <ref>      same as --latest but for a branch, tag or SHA
+//   node scripts/build.mjs --vanilla  skip modification/: build plain upstream (combines with the above)
 //
 // Overlay rules for modification/:
 //   package.json   merged into upstream's: objects merge recursively, arrays append
@@ -42,7 +43,9 @@ const cacheDir = join(root, '.cache');
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
 // ---- 1. Resolve which upstream commit to build from -------------------------
-const arg = process.argv[2];
+const args = process.argv.slice(2);
+const vanilla = args.includes('--vanilla');
+const arg = args.find((a) => a !== '--vanilla');
 let ref = arg === '--latest' ? 'main' : arg;
 const pinned = existsSync(pinFile) ? readFileSync(pinFile, 'utf8').trim() : '';
 if (!ref && !pinned) ref = 'main';
@@ -99,7 +102,7 @@ function* walk(dir) {
   }
 }
 
-if (existsSync(modDir)) {
+if (existsSync(modDir) && !vanilla) {
   for (const file of walk(modDir)) {
     const rel = relative(modDir, file);
     if (SKIP.has(rel.split('/')[0]) || SKIP.has(rel)) continue;
@@ -149,4 +152,4 @@ if (existsSync(modDir)) {
   }
 }
 
-console.log(`Built build/ from upstream ${sha.slice(0, 12)} + modification/`);
+console.log(`Built build/ from upstream ${sha.slice(0, 12)}${vanilla ? ' (vanilla, no modification/)' : ' + modification/'}`);

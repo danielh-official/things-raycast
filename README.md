@@ -23,8 +23,13 @@ upstream extensions/things @ UPSTREAM  +  modification/   --build-->   build/   
 npm install           # test tooling only
 npm run build         # build/ from the pinned upstream commit
 npm run build:latest  # move the pin to upstream main, then build
+npm run build:vanilla # plain upstream at the pinned commit, without modification/
 npm test              # builds first, then runs the tests
 ```
+
+`--vanilla` also combines with `--latest` or a ref
+(`node scripts/build.mjs --vanilla --latest`). Rebuild without it to get the
+modified extension back; `npm test` always builds the modified one.
 
 Run the extension: `cd build && npm install && npm run dev`.
 
