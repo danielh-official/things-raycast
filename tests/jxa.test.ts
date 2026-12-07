@@ -2,6 +2,8 @@ import { runInNewContext, Script } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { buildScript, type Command } from '../build/src/tags/jxa';
 
+const APP_ID = 'com.culturedcode.ThingsMac.beta';
+
 const commands: Command[] = [
   { op: 'fetch' },
   { op: 'create', name: 'a "quoted" \\ name', parentId: null },
@@ -12,7 +14,7 @@ const commands: Command[] = [
 
 describe('buildScript', () => {
   it.each(commands)('produces parseable JavaScript for $op', (cmd) => {
-    expect(() => new Script(buildScript(cmd))).not.toThrow();
+    expect(() => new Script(buildScript(cmd, APP_ID))).not.toThrow();
   });
 
   it('runs with only a JXA global in scope', () => {
@@ -24,7 +26,9 @@ describe('buildScript', () => {
       areas: collection,
       lists: { byId: () => ({ toDos: collection }) },
     };
-    const result = runInNewContext(buildScript({ op: 'fetch' }), { Application: () => things });
+    const result = runInNewContext(buildScript({ op: 'fetch' }, APP_ID), {
+      Application: (id: string) => (id === APP_ID ? things : undefined),
+    });
     expect(JSON.parse(result)).toEqual({
       tags: { ids: ['t1'], names: ['a'], parentIds: [null] },
       items: Array(5).fill({ ids: ['i1'], tagNames: ['a, b'] }),
