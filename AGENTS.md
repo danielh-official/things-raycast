@@ -64,8 +64,10 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
 4. Publishing (needs explicit approval):
    - `npm run publish` does all of it (latest build so the PR can't revert newer upstream changes, install, lint, tests, confirmation prompt, `ray publish`).
      It needs a TTY, so agents can't run it; `npm run publish -- --dry-run` is safe to run.
-   - Untested from a gitignored folder inside this repo. The CLI runs git from the
-     working folder, so `build/` may need its own `git init`.
+   - Never run `npm run publish` (or `ray publish`) from `build/` directly: the CLI runs git
+     in its working folder (checks out the repo's first commit), which here is this repo. The
+     script publishes from a throwaway repo in the temp folder instead. Its "no edits by
+     others" check was simulated, but the real publish has not been run yet.
    - Close PR #34451 afterward with a short note linking the new PR.
 5. Tests only cover pure code (`model.ts`); `@raycast/api` is stubbed in
    `tests/mocks/raycast-api.ts`. Extend the stub if more is tested.
