@@ -10,6 +10,8 @@
     "dev": "node scripts/build.mts --dev",
     "dev:latest": "node scripts/build.mts --dev --latest",
     "dev:vanilla": "node scripts/build.mts --dev --vanilla",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "pretest": "node scripts/build.mts --no-compile",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -17,6 +19,7 @@
   "devDependencies": {
     "@types/node": "26.6.11",
     "dayjs": "^1.11.13",
+    "prettier": "3.9.4",
     "vitest": "^3.2.4"
   }
 }
