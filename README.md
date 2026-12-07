@@ -1,42 +1,59 @@
 # things-raycast
 
-Working repo for a fork of the [Things](https://www.raycast.com/loris/things) Raycast extension.
+Workspace for contributing changes to the [Things](https://www.raycast.com/loris/things)
+Raycast extension. The extension's source is
+`extensions/things` in [raycast/extensions](https://github.com/raycast/extensions)
+(MIT, by loris and contributors).
+
+```
+upstream extensions/things @ UPSTREAM  +  modification/   --build-->   build/   --publish--> PR
+```
 
 | Path | What it is |
 |---|---|
-| `published/` | The `extensions/things` folder from [raycast/extensions](https://github.com/raycast/extensions) (MIT, by loris and contributors). This is the part that can be published or sent upstream. |
-| `tests/` | Vitest regression tests for `published/`. They never ship with the extension. |
-| `scripts/sync-upstream.sh` | Pulls the latest upstream `things` folder into `published/`. |
-| `UPSTREAM` | The upstream commit SHA that `published/` was last synced from. |
+| `modification/` | Only what we add or change. This is the only extension source tracked here. |
+| `build/` | Generated (gitignored): upstream at the pinned commit plus `modification/`. Run and publish from here. |
+| `UPSTREAM` | The upstream commit `build/` is based on. |
+| `tests/` | Vitest regression tests that run against `build/`. They never ship with the extension. |
+| `scripts/build.mjs` | Generates `build/`. |
 
 ## Commands
 
 ```sh
-npm install        # test tooling only; the extension's own deps live in published/
-npm test           # run the regression tests
-npm run sync       # sync upstream (or: scripts/sync-upstream.sh <ref>)
+npm install           # test tooling only
+npm run build         # build/ from the pinned upstream commit
+npm run build:latest  # move the pin to upstream main, then build
+npm test              # builds first, then runs the tests
 ```
 
-## How syncing works
+Run the extension: `cd build && npm install && npm run dev`.
 
-`sync-upstream.sh` sparse-clones only `extensions/things`, commits the snapshot to
-the `upstream` branch (under `published/`), then merges `upstream` into the current
-branch. Local changes in `published/` are three-way merged with upstream changes, so
-conflicts show up as normal git conflicts.
+## What goes in `modification/`
 
-## Running the extension
+Paths mirror the extension. The build overlays them on upstream:
+
+- **New files** (`src/...`, `assets/...`) are copied in. Prefer purely additive changes.
+- **`package.json`** is merged into upstream's. Objects merge, arrays append
+  (commands, contributors), scalars override.
+- **`CHANGELOG.md`** entries are inserted under upstream's title.
+- **`patches/*.patch`** are applied with `git apply`. Use only when an existing file
+  must change; they break if upstream edits the same lines.
+- A modified file at the same path as an upstream file replaces it entirely.
+
+## Publishing
+
+`npm run publish` replaces the whole `extensions/things` folder in your fork of
+`raycast/extensions`, so a stale `build/` would revert other people's merged changes.
+Always rebuild from the latest upstream first:
 
 ```sh
-cd published && npm install && npm run dev
+npm run build:latest
+cd build && npm install && npm run lint && npm run publish
 ```
 
-## Tests
-
-Tests import straight from `published/src`. `@raycast/api` is aliased to
-`tests/mocks/raycast-api.ts` in `vitest.config.ts`, so only code that doesn't need a
-running Raycast can be tested directly; extend the mock as needed.
+The publish step from a gitignored folder inside this repo is untested; the Ray CLI
+runs git commands from the working folder, so `build/` may need its own `git init`.
 
 ## License
 
-`published/` is MIT-licensed (`"license": "MIT"` in its `package.json`). Keep the
-original author and contributor credits when changing it.
+The extension is MIT-licensed. Keep the original author and contributor credits.

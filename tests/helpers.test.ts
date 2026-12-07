@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { organizeLists } from '../published/src/helpers';
-import { capitalize, getDateString, plural } from '../published/src/utils';
+import { organizeLists } from '../build/src/helpers';
+import { capitalize, getDateString, plural } from '../build/src/utils';
 
 describe('utils', () => {
   it('pluralizes', () => {

@@ -1,9 +1,10 @@
 # Agent notes
 
-- `published/` is vendored from raycast/extensions `extensions/things`. Keep changes
-  there minimal and upstream-friendly (Raycast conventions, CHANGELOG entry, MIT,
-  keep existing contributors). Never hand-edit `UPSTREAM`.
-- Do not commit directly to the `upstream` branch; only `scripts/sync-upstream.sh`
-  writes to it.
-- Tests live in `tests/` (vitest) and must not be added under `published/`.
-- Run `npm test` after changing anything in `published/src`.
+- `build/` and `.cache/` are generated and gitignored. Never edit `build/`; change
+  `modification/` and run `npm run build`.
+- Keep `modification/` additive and upstream-friendly (Raycast conventions, a
+  CHANGELOG entry using `{PR_MERGE_DATE}`, MIT, existing contributors kept).
+- `UPSTREAM` is written by `scripts/build.mjs`; don't edit it by hand.
+- Tests live in `tests/` (vitest) and import from `../build/src`. They must not go
+  into `modification/`.
+- Never run `npm run publish` without the user's explicit go-ahead; it opens a public PR.

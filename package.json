@@ -1,9 +1,12 @@
 {
   "name": "things-raycast-workspace",
   "private": true,
-  "description": "Fork workspace for the Raycast Things extension: vendored source in published/, regression tests in tests/",
+  "type": "module",
+  "description": "Workspace for contributing changes to the Raycast Things extension: modification/ + pinned upstream = build/",
   "scripts": {
-    "sync": "scripts/sync-upstream.sh",
+    "build": "node scripts/build.mjs",
+    "build:latest": "node scripts/build.mjs --latest",
+    "pretest": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest"
   },
