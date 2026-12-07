@@ -21,6 +21,7 @@ npm run dev           # same as build, then keep `ray develop` running with live
 npm run dev:latest    # same as build:latest, then live reload
 npm run dev:vanilla   # same as build:vanilla, then live reload
 npm test              # assembles build/ (no compile), then runs the tests
+npm run lint          # ray lint on build/ (run a build first)
 npm run format        # prettier --write on everything that isn't gitignored
 npm run format:check  # same, check only
 ```
