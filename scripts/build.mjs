@@ -81,7 +81,11 @@ if (ref) {
 }
 
 // ---- 3. Start from a clean copy of upstream ---------------------------------
-rmSync(buildDir, { recursive: true, force: true });
+// Keep build/node_modules between builds so reinstalling isn't needed every time.
+mkdirSync(buildDir, { recursive: true });
+for (const name of readdirSync(buildDir)) {
+  if (name !== 'node_modules') rmSync(join(buildDir, name), { recursive: true, force: true });
+}
 cpSync(join(cacheDir, sha), buildDir, { recursive: true });
 
 // ---- 4. Overlay modification/ -----------------------------------------------
