@@ -115,8 +115,30 @@ if (dryRun) {
   process.exit(0);
 }
 
+// `ray publish` pushes to the branch `ext/things` of your fork and updates the open PR from it, if there
+// is one. Ask GitHub whether there is, to word the prompt correctly. If `gh` can't tell, assume a new PR.
+// (`gh --head` also matches longer branch names such as `ext/things-tags`, so filter on the exact name.)
+function openPullRequest(): number | undefined {
+  try {
+    const args = ['pr', 'list', '--repo', 'raycast/extensions', '--head', 'ext/things', '--author', '@me'];
+    const json = execFileSync('gh', [...args, '--state', 'open', '--json', 'number,headRefName'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    return (JSON.parse(json) as { number: number; headRefName: string }[]).find((pr) => pr.headRefName === 'ext/things')
+      ?.number;
+  } catch {
+    return undefined;
+  }
+}
+const existingPr = openPullRequest();
+
 const rl = createInterface({ input: process.stdin, output: process.stdout });
-const answer = await rl.question('This opens a public draft PR on raycast/extensions. Publish? [y/N] ');
+const answer = await rl.question(
+  existingPr
+    ? `This updates the existing PR on raycast/extensions (#${existingPr}). Continue? [y/N] `
+    : 'This opens a public draft PR on raycast/extensions. Publish? [y/N] ',
+);
 rl.close();
 if (answer.trim().toLowerCase() !== 'y') {
   console.log('Cancelled.');
@@ -126,4 +148,6 @@ if (answer.trim().toLowerCase() !== 'y') {
 run('npm', ['run', 'publish'], publishDir);
 writeFileSync(latestFile, `${head}\n`);
 console.log(`
-Next: commit LATEST and the new UPSTREAM pin, and close PR #34451 (the standalone extension) with a note linking the new PR.`);
+Next: commit LATEST and the new UPSTREAM pin.${
+  existingPr ? '' : ' Close PR #34451 (the standalone extension) with a note linking the new PR.'
+}`);
