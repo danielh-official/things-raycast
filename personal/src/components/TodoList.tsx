@@ -14,6 +14,8 @@ import TodoListItem from './TodoListItem';
 import ErrorView from './ErrorView';
 import type { CommandListName, TagWithParent, Todo } from '../types';
 
+type TodoSection = { key: string; title: string };
+
 type TodoListProps = {
   commandListName: CommandListName;
   displayActivationDates?: boolean;
@@ -21,8 +23,12 @@ type TodoListProps = {
   filterTodos?: (todo: Todo) => boolean;
   /** Override the default `getListTodos(commandListName)` fetch (e.g. force JXA). */
   loadTodos?: () => Promise<Todo[]>;
-  /** Sectioning; default follows the groupByProjectOrArea preference. */
+  /** Sectioning; default follows the groupByProjectOrArea preference. Ignored when `getSection` is set. */
   groupBy?: 'projectOrArea' | 'dueDate' | 'none';
+  /** Custom sections (e.g. Now/Evening or reminder periods). */
+  getSection?: (todo: Todo) => TodoSection;
+  /** Preferred section key order when using `getSection`. */
+  sectionOrder?: string[];
 };
 
 type Section = { title?: string; todos: Todo[] };
@@ -91,6 +97,8 @@ export default function TodoList({
   filterTodos,
   loadTodos,
   groupBy,
+  getSection,
+  sectionOrder,
 }: TodoListProps) {
   const preferences = getPreferenceValues<Preferences>();
 
@@ -192,8 +200,14 @@ export default function TodoList({
 
   const resolvedGroupBy = groupBy ?? (preferences.groupByProjectOrArea !== false ? 'projectOrArea' : 'none');
 
-  const sections: Record<string, Section> =
-    resolvedGroupBy === 'dueDate'
+  const sections: Record<string, Section> = getSection
+    ? (filteredTodos?.reduce<Record<string, Section>>((acc, todo) => {
+        const { key, title } = getSection(todo);
+        acc[key] ??= { title, todos: [] };
+        acc[key].todos.push(todo);
+        return acc;
+      }, {}) ?? {})
+    : resolvedGroupBy === 'dueDate'
       ? (filteredTodos?.reduce<Record<string, Section>>((acc, todo) => {
           const key = todo.dueDate || 'none';
           acc[key] ??= { title: todo.dueDate ? dueDateSectionTitle(todo.dueDate) : 'No deadline', todos: [] };
@@ -208,6 +222,12 @@ export default function TodoList({
             return acc;
           }, {}) ?? {})
         : { 'no-project-or-area': { title: undefined, todos: filteredTodos ?? [] } };
+
+  const sectionEntries = Object.entries(sections);
+  if (getSection && sectionOrder?.length) {
+    const rank = new Map(sectionOrder.map((k, i) => [k, i]));
+    sectionEntries.sort(([a], [b]) => (rank.get(a) ?? 999) - (rank.get(b) ?? 999) || a.localeCompare(b));
+  }
 
   const tags = tagsWithHierarchy?.map((t) => t.name);
 
@@ -236,7 +256,7 @@ export default function TodoList({
         </List.Dropdown>
       }
     >
-      {Object.entries(sections).map(([key, section]) => {
+      {sectionEntries.map(([key, section]) => {
         if (key === 'no-project-or-area') {
           return section.todos.map((todo) => (
             <TodoListItem
