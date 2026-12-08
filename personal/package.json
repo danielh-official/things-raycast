@@ -13,6 +13,13 @@
       "subtitle": "Things",
       "description": "Open to-dos that have a deadline, sorted by due date.",
       "mode": "view"
+    },
+    {
+      "name": "show-links-list",
+      "title": "Show Links List",
+      "subtitle": "Things",
+      "description": "Open to-dos grouped by links found in titles and notes.",
+      "mode": "view"
     }
   ]
 }
