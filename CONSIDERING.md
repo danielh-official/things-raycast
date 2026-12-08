@@ -5,8 +5,9 @@
 - [ ] View for grouping by links in title and notes
 - [ ] Separating or filtering Today/Anytime tasks by Evening vs. Not Evening — see [CONSIDERING/database-access.md](CONSIDERING/database-access.md) (needs DB)
 - [ ] Key-value pairs in item notes for organizing todos
-- [ ] Journaling in notes
+- [ ] Journaling and/or date recognition in notes
 - [ ] Command: see all todos, sorted by options like last created at ascending
+- [ ] Habit tracking with todos
 - [x] Show Undated List (Anytime without a When date) — in `personal/`
 
 ## Meta
