@@ -33,6 +33,9 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
 - Keep the tag port in its own commit, separate from scaffolding.
 - Never run `npm run publish` or push anywhere without the user's explicit go-ahead; it
   opens a public PR.
+- For Raycast API / UI behavior (List, hooks, pagination, preferences, etc.), check
+  https://developers.raycast.com (prefer `.md` URLs) before answering or implementing.
+  Do not rely on memory of the API.
 
 ## Build notes
 
