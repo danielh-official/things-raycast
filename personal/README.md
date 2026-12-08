@@ -19,5 +19,7 @@ npm run build -- --personal --latest
 | Show Anytime (w/ No Start Date) List | AppleScript Anytime list, open to-dos with no When date (always JXA, not the SQL anytime query).         |
 | Show Deadlines List                   | Open to-dos with a real deadline, via JXA (skips Trash and recurring placeholders), grouped by due date. |
 | Show Links List                       | Domains with linked open to-dos; drill into path/URL for sublinks and tasks by list. |
+| Show Today (Now) List                 | Today to-dos that are not This Evening (`startBucket ≠ 1`). Requires DB preference. |
+| Show Today (This Evening) List        | Today to-dos marked This Evening (`startBucket = 1`). Requires DB preference. |
 
-Ideas that need the Things SQLite database (evening split, reminder filters) are noted in `CONSIDERING/database-access.md`.
+Commands that need the database always appear; with the preference off they open a screen that links to extension preferences. Reminder-time filters are still noted in `CONSIDERING/database-access.md`.

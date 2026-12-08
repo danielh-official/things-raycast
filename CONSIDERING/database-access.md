@@ -4,16 +4,16 @@ AppleScript/JXA can list Today and Anytime and read `activationDate` (When), but
 
 Gate any of the commands below on that preference (or equivalent). When it is off, show a clear empty/error state that asks the user to enable database access.
 
-## Show Now / Show This Evening
+## Show Today (Now) / Show Today (This Evening) — done in `personal/`
 
 Split the Today list using the DB column `startBucket`:
 
-| Command           | Filter                   |
-| ----------------- | ------------------------ |
-| Show Now          | Today, `startBucket = 0` |
-| Show This Evening | Today, `startBucket = 1` |
+| Command                          | Filter                               |
+| -------------------------------- | ------------------------------------ |
+| Show Today (Now) List            | Today, `startBucket ≠ 1` (0 or null) |
+| Show Today (This Evening) List   | Today, `startBucket = 1`             |
 
-There is no “Evening” list and no `evening` property in the scripting dictionary. Setting evening still works via the URL scheme (`when=evening`); only reading it back needs the DB. Community CLIs (things-cli, things.py) document the same `startBucket` split. Sorting in the app is roughly `startBucket`, then `todayIndexReferenceDate`, then `todayIndex` — the Raycast extension’s schema today does not require `startBucket` or `todayIndexReferenceDate`, so personal code would read those columns itself.
+Commands are always registered; if **Read directly from Things database** is off, they show `DatabaseRequiredView` with **Open Extension Preferences**. There is no “Evening” list in AppleScript; setting evening still works via `when=evening`. Community CLIs document the same `startBucket` split.
 
 ## Show Today with / without reminder times
 

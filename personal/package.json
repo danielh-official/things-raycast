@@ -20,6 +20,20 @@
       "subtitle": "Things",
       "description": "Open to-dos grouped by links found in titles and notes.",
       "mode": "view"
+    },
+    {
+      "name": "show-now-list",
+      "title": "Show Today (Now) List",
+      "subtitle": "Things",
+      "description": "Today to-dos that are not marked This Evening (needs database access).",
+      "mode": "view"
+    },
+    {
+      "name": "show-this-evening-list",
+      "title": "Show Today (This Evening) List",
+      "subtitle": "Things",
+      "description": "Today to-dos marked This Evening (needs database access).",
+      "mode": "view"
     }
   ]
 }
