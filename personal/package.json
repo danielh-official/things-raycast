@@ -36,13 +36,6 @@
       "mode": "view"
     },
     {
-      "name": "show-deadlines-list",
-      "title": "Show Deadlines List",
-      "subtitle": "Things",
-      "description": "Open to-dos that have a deadline, sorted by due date.",
-      "mode": "view"
-    },
-    {
       "name": "show-links-list",
       "title": "Show Links List",
       "subtitle": "Things",
