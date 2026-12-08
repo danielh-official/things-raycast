@@ -1,7 +1,7 @@
-// Local fork of upstream components/TodoList.tsx: adds filterTodos, loadTodos, groupBy.
-// Re-copy from upstream when that file changes, then re-apply those props.
+// Local fork of upstream components/TodoList.tsx: adds filterTodos, loadTodos,
+// loadTodosPage, groupBy. Re-copy from upstream when that file changes, then re-apply.
 import { List, getPreferenceValues, Icon } from '@raycast/api';
-import { useCachedPromise } from '@raycast/utils';
+import { useCachedPromise, usePromise } from '@raycast/utils';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
@@ -16,6 +16,8 @@ import type { CommandListName, TagWithParent, Todo } from '../types';
 
 type TodoSection = { key: string; title: string };
 
+type TodoPage = { data: Todo[]; hasMore: boolean; cursor?: unknown };
+
 type TodoListProps = {
   commandListName: CommandListName;
   displayActivationDates?: boolean;
@@ -23,6 +25,11 @@ type TodoListProps = {
   filterTodos?: (todo: Todo) => boolean;
   /** Override the default `getListTodos(commandListName)` fetch (e.g. force JXA). */
   loadTodos?: () => Promise<Todo[]>;
+  /**
+   * Paginated loader (Raycast List `pagination` via usePromise). When set,
+   * `loadTodos` is ignored and pages append as the user scrolls.
+   */
+  loadTodosPage?: (options: { page: number; lastItem?: Todo; cursor?: unknown }) => Promise<TodoPage>;
   /** Sectioning; default follows the groupByProjectOrArea preference. Ignored when `getSection` is set. */
   groupBy?: 'projectOrArea' | 'dueDate' | 'creationDate' | 'none';
   /** For `groupBy: 'creationDate'`: day order. Default ascending (oldest first). */
@@ -98,26 +105,44 @@ export default function TodoList({
   displayActivationDates,
   filterTodos,
   loadTodos,
+  loadTodosPage,
   groupBy,
   dateGroupOrder = 'asc',
   getSection,
   sectionOrder,
 }: TodoListProps) {
   const preferences = getPreferenceValues<Preferences>();
+  const paginated = !!loadTodosPage;
 
   const [searchText, setSearchText] = useState('');
   const [selectedTag, setSelectedTag] = useState<string>(ALL_TAGS);
 
-  const {
-    data: loadedTodos,
-    isLoading,
-    error,
-    mutate,
-  } = useCachedPromise(
+  const cached = useCachedPromise(
     (listName: CommandListName, loader: (() => Promise<Todo[]>) | undefined) =>
       loader ? loader() : getListTodos(listName),
     [commandListName, loadTodos],
+    { execute: !paginated },
   );
+
+  const paged = usePromise(
+    (loader: NonNullable<TodoListProps['loadTodosPage']>) =>
+      async (options: { page: number; lastItem?: Todo; cursor?: unknown }) => loader(options),
+    // Stable module-level loaders only — a new function identity resets pagination.
+    [loadTodosPage as NonNullable<TodoListProps['loadTodosPage']>],
+    { execute: paginated },
+  );
+
+  const loadedTodos = paginated ? paged.data : cached.data;
+  const isLoading = paginated ? paged.isLoading : cached.isLoading;
+  const error = paginated ? paged.error : cached.error;
+  const pagination = paginated ? paged.pagination : undefined;
+  const refreshTodos = () => {
+    if (paginated) {
+      paged.revalidate();
+      return Promise.resolve();
+    }
+    return cached.mutate();
+  };
 
   const todos = useMemo(
     () => (filterTodos ? loadedTodos?.filter(filterTodos) : loadedTodos),
@@ -198,7 +223,7 @@ export default function TodoList({
   }, [selectedTag, todos, expandedTags]);
 
   if (error) {
-    return <ErrorView error={error} onRetry={() => mutate()} />;
+    return <ErrorView error={error} onRetry={refreshTodos} />;
   }
 
   const resolvedGroupBy = groupBy ?? (preferences.groupByProjectOrArea !== false ? 'projectOrArea' : 'none');
@@ -267,6 +292,7 @@ export default function TodoList({
       searchBarPlaceholder="Filter by name, notes, project or area"
       onSearchTextChange={setSearchText}
       filtering
+      pagination={pagination}
       searchBarAccessory={
         <List.Dropdown tooltip="Filter by Tag" value={selectedTag} onChange={setSelectedTag} placeholder="Tag">
           <List.Dropdown.Section>
@@ -292,7 +318,7 @@ export default function TodoList({
             <TodoListItem
               key={todo.id}
               todo={todo}
-              refreshTodos={mutate}
+              refreshTodos={refreshTodos}
               commandListName={commandListName}
               displayActivationDates={displayActivationDates}
               tags={tags}
@@ -307,7 +333,7 @@ export default function TodoList({
               <TodoListItem
                 key={todo.id}
                 todo={todo}
-                refreshTodos={mutate}
+                refreshTodos={refreshTodos}
                 commandListName={commandListName}
                 displayActivationDates={displayActivationDates}
                 tags={tags}
