@@ -1,12 +1,4 @@
-import {
-  Action,
-  ActionPanel,
-  Form,
-  getPreferenceValues,
-  Icon,
-  showToast,
-  Toast,
-} from '@raycast/api';
+import { Action, ActionPanel, Form, getPreferenceValues, Icon, showToast, Toast } from '@raycast/api';
 import { useCachedPromise, useForm } from '@raycast/utils';
 import { useMemo } from 'react';
 
@@ -71,8 +63,7 @@ function BulkApplyKvForm() {
           toast.message = `${updated} of ${selected.length}`;
         }
         toast.style = Toast.Style.Success;
-        toast.title =
-          updated === 0 ? 'Already up to date' : `Updated ${plural(updated, 'to-do')}`;
+        toast.title = updated === 0 ? 'Already up to date' : `Updated ${plural(updated, 'to-do')}`;
         toast.message = `${prefs.prefix}${field}${prefs.equator}${kvValues.join(',')}`;
         reset({ todoIds: [], ...KV_FORM_DEFAULTS });
         await revalidate();

@@ -83,18 +83,18 @@ function dueDateSectionTitle(dueDate: string): string {
   return dayjs(dueDate).format('MMM D, YYYY');
 }
 
-export default function TodoList({
-  commandListName,
-  displayActivationDates,
-  loadTodos,
-  groupBy,
-}: TodoListProps) {
+export default function TodoList({ commandListName, displayActivationDates, loadTodos, groupBy }: TodoListProps) {
   const preferences = getPreferenceValues<Preferences>();
 
   const [searchText, setSearchText] = useState('');
   const [selectedTag, setSelectedTag] = useState<string>(ALL_TAGS);
 
-  const { data: todos, isLoading, error, mutate } = useCachedPromise(
+  const {
+    data: todos,
+    isLoading,
+    error,
+    mutate,
+  } = useCachedPromise(
     (listName: CommandListName, loader: (() => Promise<Todo[]>) | undefined) =>
       loader ? loader() : getListTodos(listName),
     [commandListName, loadTodos],

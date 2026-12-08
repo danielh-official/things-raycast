@@ -68,10 +68,7 @@ export function KvFormFields({ itemProps, values, description }: Props) {
     <>
       <Form.Separator />
       <Form.Description
-        text={
-          description ??
-          `K/V marker (${prefs.prefix}field${prefs.equator}value). Leave blank to skip.`
-        }
+        text={description ?? `K/V marker (${prefs.prefix}field${prefs.equator}value). Leave blank to skip.`}
       />
       <Form.Checkbox {...itemProps.kvCustomField} label="New field (free text)" title="K/V Field" />
       {values.kvCustomField ? (

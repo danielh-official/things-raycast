@@ -37,15 +37,7 @@ type Props = {
   revalidate: () => void;
 };
 
-export function KvValueDetail({
-  field,
-  value,
-  data,
-  prefix,
-  equator,
-  statusFilter = 'all',
-  revalidate,
-}: Props) {
+export function KvValueDetail({ field, value, data, prefix, equator, statusFilter = 'all', revalidate }: Props) {
   const [selectedTag, setSelectedTag] = useState(ALL_TAGS);
 
   const todosById = useMemo(() => new Map(data.todos.map((t) => [t.id, t])), [data.todos]);

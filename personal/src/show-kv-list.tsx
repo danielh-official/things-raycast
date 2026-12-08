@@ -83,10 +83,7 @@ function KvList() {
         >
           <List.Dropdown.Item title={`All (${statusCounts.all})`} value="all" icon={Icon.Globe} />
           {SMART_LIST_SECTION_ORDER.map((list) => {
-            const icon =
-              list === 'other'
-                ? Icon.Dot
-                : listItems[list as Exclude<typeof list, 'other'>].icon;
+            const icon = list === 'other' ? Icon.Dot : listItems[list as Exclude<typeof list, 'other'>].icon;
             return (
               <List.Dropdown.Item
                 key={list}
