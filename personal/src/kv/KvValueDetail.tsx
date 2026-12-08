@@ -4,7 +4,13 @@ import { useMemo, useState } from 'react';
 
 import { getCollections } from '../api';
 import TodoListItem from '../components/TodoListItem';
-import { SMART_LIST_SECTION_ORDER, SMART_LIST_TITLES, groupTodosBySmartList } from '../links/model';
+import {
+  filterTodosBySmartList,
+  groupTodosBySmartList,
+  SMART_LIST_SECTION_ORDER,
+  SMART_LIST_TITLES,
+  type SmartListFilter,
+} from '../links/model';
 import type { Todo } from '../types';
 
 import type { KvData } from './load';
@@ -27,17 +33,27 @@ type Props = {
   data: KvData;
   prefix: string;
   equator: string;
+  statusFilter?: SmartListFilter;
   revalidate: () => void;
 };
 
-export function KvValueDetail({ field, value, data, prefix, equator, revalidate }: Props) {
+export function KvValueDetail({
+  field,
+  value,
+  data,
+  prefix,
+  equator,
+  statusFilter = 'all',
+  revalidate,
+}: Props) {
   const [selectedTag, setSelectedTag] = useState(ALL_TAGS);
 
   const todosById = useMemo(() => new Map(data.todos.map((t) => [t.id, t])), [data.todos]);
   const matched = useMemo(() => {
     const ids = todoIdsFor(kvRefsFromTodos(data.todos), field, value, { prefix, equator });
-    return ids.map((id) => todosById.get(id)).filter((t): t is Todo => Boolean(t));
-  }, [data.todos, field, value, prefix, equator, todosById]);
+    const todos = ids.map((id) => todosById.get(id)).filter((t): t is Todo => Boolean(t));
+    return filterTodosBySmartList(todos, data.membership, statusFilter);
+  }, [data.todos, data.membership, field, value, prefix, equator, statusFilter, todosById]);
 
   const applicableTags = useMemo(() => {
     const set = new Set<string>();

@@ -1,6 +1,8 @@
 import { Action, ActionPanel, Icon, List } from '@raycast/api';
 import { useMemo } from 'react';
 
+import type { SmartListFilter } from '../links/model';
+
 import type { KvData } from './load';
 import { KvValueDetail } from './KvValueDetail';
 import { buildValueRows, kvRefsFromTodos, plural } from './model';
@@ -11,10 +13,12 @@ type Props = {
   data: KvData;
   prefix: string;
   equator: string;
+  /** Already applied to `data.todos` by the parent; passed through for task views. */
+  statusFilter?: SmartListFilter;
   revalidate: () => void;
 };
 
-export function KvFieldDetail({ field, data, prefix, equator, revalidate }: Props) {
+export function KvFieldDetail({ field, data, prefix, equator, statusFilter = 'all', revalidate }: Props) {
   const values = useMemo(
     () => buildValueRows(kvRefsFromTodos(data.todos), field, { prefix, equator }),
     [data.todos, field, prefix, equator],
@@ -40,6 +44,7 @@ export function KvFieldDetail({ field, data, prefix, equator, revalidate }: Prop
                     data={data}
                     prefix={prefix}
                     equator={equator}
+                    statusFilter={statusFilter}
                     revalidate={revalidate}
                   />
                 }
@@ -52,7 +57,7 @@ export function KvFieldDetail({ field, data, prefix, equator, revalidate }: Prop
         />
       ))}
       {!values.length ? (
-        <List.EmptyView title="No values" description="No values found for this field on open to-dos." />
+        <List.EmptyView title="No values" description="No values found for this field on matching to-dos." />
       ) : null}
     </List>
   );

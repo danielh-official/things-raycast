@@ -46,6 +46,19 @@ export function classifyTodo(id: string, membership: ListMembership): SmartList 
   return 'other';
 }
 
+/** Dropdown value for smart-list filters (`all` = no filter). */
+export type SmartListFilter = 'all' | SmartList;
+
+/** Keep to-dos whose exclusive smart-list bucket matches `filter` (`all` keeps everything). */
+export function filterTodosBySmartList<T extends { id: string }>(
+  todos: T[],
+  membership: ListMembership,
+  filter: SmartListFilter,
+): T[] {
+  if (filter === 'all') return todos;
+  return todos.filter((todo) => classifyTodo(todo.id, membership) === filter);
+}
+
 // http(s) raw URLs and markdown (url) targets.
 const RAW_URL_RE = /\bhttps?:\/\/[^\s<>"'`)\]]+/gi;
 const MARKDOWN_URL_RE = /\[[^\]]*]\(\s*(https?:\/\/[^)\s]+)\s*\)/gi;

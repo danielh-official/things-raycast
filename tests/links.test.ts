@@ -4,6 +4,7 @@ import {
   buildLinkDetail,
   classifyTodo,
   extractUrls,
+  filterTodosBySmartList,
   groupTodosBySmartList,
   normalizeListMembership,
   normalizeUrl,
@@ -106,6 +107,12 @@ describe('classifyTodo / groupTodosBySmartList', () => {
     expect(grouped.other.map((t) => t.id)).toEqual(['x']);
   });
 
+  it('filterTodosBySmartList keeps all or one bucket', () => {
+    const todos = [{ id: 't' }, { id: 'i' }, { id: 'a' }, { id: 'x' }];
+    expect(filterTodosBySmartList(todos, membership, 'all').map((t) => t.id)).toEqual(['t', 'i', 'a', 'x']);
+    expect(filterTodosBySmartList(todos, membership, 'today').map((t) => t.id)).toEqual(['t']);
+    expect(filterTodosBySmartList(todos, membership, 'other').map((t) => t.id)).toEqual(['x']);
+  });
 
   it('normalizeListMembership recovers arrays and ignores dead Sets from cache', () => {
     expect(normalizeListMembership({ today: ['t'], inbox: ['i'] })).toEqual({
