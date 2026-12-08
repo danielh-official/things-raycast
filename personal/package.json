@@ -34,6 +34,20 @@
       "subtitle": "Things",
       "description": "Today to-dos marked This Evening (needs database access).",
       "mode": "view"
+    },
+    {
+      "name": "show-today-wo-reminder-times-list",
+      "title": "Show Today (w/o Reminder Times) List",
+      "subtitle": "Things",
+      "description": "Today to-dos without a reminder time, sectioned Now vs This Evening (needs database access).",
+      "mode": "view"
+    },
+    {
+      "name": "show-today-w-reminder-times-list",
+      "title": "Show Today (w/ Reminder Times) List",
+      "subtitle": "Things",
+      "description": "Today to-dos with a reminder time, sectioned Morning / Afternoon / Evening / Night (needs database access).",
+      "mode": "view"
     }
   ]
 }

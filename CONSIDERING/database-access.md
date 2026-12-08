@@ -15,14 +15,14 @@ Split the Today list using the DB column `startBucket`:
 
 Commands are always registered; if **Read directly from Things database** is off, they show `DatabaseRequiredView` with **Open Extension Preferences**. There is no “Evening” list in AppleScript; setting evening still works via `when=evening`. Community CLIs document the same `startBucket` split.
 
-## Show Today with / without reminder times
+## Show Today with / without reminder times — done in `personal/`
 
-| Command                       | Filter                             |
-| ----------------------------- | ---------------------------------- |
-| Show Today w/ Reminder Times  | Today, `reminderTime` set          |
-| Show Today w/o Reminder Times | Today, `reminderTime` null / unset |
+| Command                                  | Filter / sections                                                                 |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Show Today (w/o Reminder Times) List     | Today, no `reminderTime`; sections **Now** / **This Evening** (`startBucket`)     |
+| Show Today (w/ Reminder Times) List      | Today, `reminderTime` set; sections Morning / Afternoon / Evening / Night by hour |
 
-No reminder property in AppleScript; private experimental JSON does not expose it either. things.py documents `reminderTime` as a packed integer time on `TMTask`.
+`reminderTime` is packed as `hour<<26 | minute<<20` (things.py). Periods: Morning 12 am–11:59 am, Afternoon 12 pm–3:59 pm, Evening 4:00 pm–7:59 pm, Night 8:00 pm–11:59 pm. Same DB gate as the Now/Evening commands.
 
 ## Related (done without the DB)
 

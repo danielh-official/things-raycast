@@ -14,7 +14,7 @@ export default function DatabaseRequiredView({ feature }: Props) {
     <Detail
       markdown={`# Database access required
 
-**${feature}** needs Things’ SQLite data (the \`startBucket\` field is not available via AppleScript).
+**${feature}** needs Things’ SQLite data (fields like \`startBucket\` / \`reminderTime\` are not available via AppleScript).
 
 ## Enable it
 
