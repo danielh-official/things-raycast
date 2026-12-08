@@ -14,8 +14,8 @@ npm run build -- --personal --latest
 
 ## Commands
 
-| Command           | What it shows                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| Show Undated List | AppleScript Anytime list, open to-dos with no When date (always JXA, not the SQL anytime query). |
+| Command                              | What it shows                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Show Anytime (w/ No Start Date) List | AppleScript Anytime list, open to-dos with no When date (always JXA, not the SQL anytime query). |
 
 Ideas that need the Things SQLite database (evening split, reminder filters) are noted in `CONSIDERING/database-access.md`.
