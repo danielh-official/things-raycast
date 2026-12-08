@@ -5,6 +5,7 @@ import {
   classifyTodo,
   extractUrls,
   groupTodosBySmartList,
+  normalizeListMembership,
   normalizeUrl,
   type ListMembership,
 } from '../personal/src/links/model';
@@ -73,11 +74,11 @@ describe('buildLinkDetail', () => {
 
 describe('classifyTodo / groupTodosBySmartList', () => {
   const membership: ListMembership = {
-    today: new Set(['t']),
-    inbox: new Set(['i', 't']),
-    upcoming: new Set(),
-    anytime: new Set(['t', 'a']),
-    someday: new Set(['s']),
+    today: ['t'],
+    inbox: ['i', 't'],
+    upcoming: [],
+    anytime: ['t', 'a'],
+    someday: ['s'],
   };
 
   it('prefers Today over Inbox/Anytime', () => {
@@ -103,5 +104,19 @@ describe('classifyTodo / groupTodosBySmartList', () => {
     expect(grouped.anytime.map((t) => t.id)).toEqual(['a']);
     expect(grouped.someday.map((t) => t.id)).toEqual(['s']);
     expect(grouped.other.map((t) => t.id)).toEqual(['x']);
+  });
+
+
+  it('normalizeListMembership recovers arrays and ignores dead Sets from cache', () => {
+    expect(normalizeListMembership({ today: ['t'], inbox: ['i'] })).toEqual({
+      inbox: ['i'],
+      today: ['t'],
+      anytime: [],
+      upcoming: [],
+      someday: [],
+    });
+    // JSON round-trip turns Set into {}
+    expect(normalizeListMembership({ today: {} }).today).toEqual([]);
+    expect(normalizeListMembership({ today: new Set(['t']) }).today).toEqual(['t']);
   });
 });

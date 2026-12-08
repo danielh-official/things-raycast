@@ -3,7 +3,7 @@ import { getPreferenceValues } from '@raycast/api';
 import { executeJxa } from '../api-jxa';
 import type { Todo } from '../types';
 
-import type { ListMembership } from './model';
+import { normalizeListMembership, type ListMembership } from './model';
 
 // Same local-date helper as api-jxa (not exported from there).
 const formatLocalDateJxa = `(d => {
@@ -100,12 +100,6 @@ export async function loadLinksData(): Promise<LinksData> {
     'Get linked to-dos',
   ).then((data: { todos: Todo[]; membership: Record<string, string[]> }) => ({
     todos: data.todos,
-    membership: {
-      inbox: new Set(data.membership.inbox),
-      today: new Set(data.membership.today),
-      anytime: new Set(data.membership.anytime),
-      upcoming: new Set(data.membership.upcoming),
-      someday: new Set(data.membership.someday),
-    },
+    membership: normalizeListMembership(data.membership),
   }));
 }

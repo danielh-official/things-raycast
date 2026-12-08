@@ -16,13 +16,32 @@ export const SMART_LIST_SECTION_ORDER: SmartList[] = ['inbox', 'today', 'anytime
 /** Exclusive classification precedence when a to-do is in several lists. */
 const CLASSIFY_ORDER: Exclude<SmartList, 'other'>[] = ['today', 'inbox', 'upcoming', 'anytime', 'someday'];
 
-export type ListMembership = Record<Exclude<SmartList, 'other'>, Set<string>>;
+/** Smart-list id lists. Use string[] (not Set) so useCachedPromise JSON cache round-trips. */
+export type ListMembership = Record<Exclude<SmartList, 'other'>, readonly string[]>;
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+/** Coerce cached/live membership into string arrays (Sets become [] after LocalStorage JSON). */
+export function normalizeListMembership(raw: unknown): ListMembership {
+  const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const toIds = (value: unknown): string[] => {
+    if (Array.isArray(value)) return value.filter((id): id is string => typeof id === 'string');
+    if (value instanceof Set) return [...value].filter((id): id is string => typeof id === 'string');
+    return [];
+  };
+  return {
+    inbox: toIds(src.inbox),
+    today: toIds(src.today),
+    anytime: toIds(src.anytime),
+    upcoming: toIds(src.upcoming),
+    someday: toIds(src.someday),
+  };
+}
+
 export function classifyTodo(id: string, membership: ListMembership): SmartList {
+  const lists = normalizeListMembership(membership);
   for (const list of CLASSIFY_ORDER) {
-    if (membership[list].has(id)) return list;
+    if (lists[list].includes(id)) return list;
   }
   return 'other';
 }

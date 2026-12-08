@@ -1,7 +1,7 @@
 import { getPreferenceValues } from '@raycast/api';
 
 import { executeJxa } from '../api-jxa';
-import type { ListMembership } from '../links/model';
+import { normalizeListMembership, type ListMembership } from '../links/model';
 import type { Todo } from '../types';
 
 import { normalizeKvPrefs } from './model';
@@ -111,12 +111,7 @@ export async function loadKvData(): Promise<KvData> {
     'Get K/V to-dos',
   ).then((data: { todos: Todo[]; membership: Record<string, string[]> }) => ({
     todos: data.todos,
-    membership: {
-      inbox: new Set(data.membership.inbox),
-      today: new Set(data.membership.today),
-      anytime: new Set(data.membership.anytime),
-      upcoming: new Set(data.membership.upcoming),
-      someday: new Set(data.membership.someday),
-    },
+    membership: normalizeListMembership(data.membership),
   }));
 }
+
