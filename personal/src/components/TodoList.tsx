@@ -24,7 +24,7 @@ type TodoListProps = {
   /** Override the default `getListTodos(commandListName)` fetch (e.g. force JXA). */
   loadTodos?: () => Promise<Todo[]>;
   /** Sectioning; default follows the groupByProjectOrArea preference. Ignored when `getSection` is set. */
-  groupBy?: 'projectOrArea' | 'dueDate' | 'none';
+  groupBy?: 'projectOrArea' | 'dueDate' | 'creationDate' | 'none';
   /** Custom sections (e.g. Now/Evening or reminder periods). */
   getSection?: (todo: Todo) => TodoSection;
   /** Preferred section key order when using `getSection`. */
@@ -214,19 +214,41 @@ export default function TodoList({
           acc[key].todos.push(todo);
           return acc;
         }, {}) ?? {})
-      : resolvedGroupBy === 'projectOrArea'
-        ? (filteredTodos?.reduce<Record<string, Section>>((acc, todo) => {
-            const key = todo.project?.id || todo.area?.id || 'no-project-or-area';
-            acc[key] ??= { title: todo.project?.name || todo.area?.name, todos: [] };
-            acc[key].todos.push(todo);
+      : resolvedGroupBy === 'creationDate'
+        ? (() => {
+            const acc =
+              filteredTodos?.reduce<Record<string, Section>>((out, todo) => {
+                const key = todo.creationDate ? dayjs(todo.creationDate).format('YYYY-MM-DD') : 'none';
+                out[key] ??= {
+                  title: todo.creationDate ? dueDateSectionTitle(key) : 'Unknown',
+                  todos: [],
+                };
+                out[key].todos.push(todo);
+                return out;
+              }, {}) ?? {};
+            for (const section of Object.values(acc)) {
+              section.todos.sort(
+                (a, b) => a.creationDate.localeCompare(b.creationDate) || a.name.localeCompare(b.name),
+              );
+            }
             return acc;
-          }, {}) ?? {})
-        : { 'no-project-or-area': { title: undefined, todos: filteredTodos ?? [] } };
+          })()
+        : resolvedGroupBy === 'projectOrArea'
+          ? (filteredTodos?.reduce<Record<string, Section>>((acc, todo) => {
+              const key = todo.project?.id || todo.area?.id || 'no-project-or-area';
+              acc[key] ??= { title: todo.project?.name || todo.area?.name, todos: [] };
+              acc[key].todos.push(todo);
+              return acc;
+            }, {}) ?? {})
+          : { 'no-project-or-area': { title: undefined, todos: filteredTodos ?? [] } };
 
   const sectionEntries = Object.entries(sections);
   if (getSection && sectionOrder?.length) {
     const rank = new Map(sectionOrder.map((k, i) => [k, i]));
     sectionEntries.sort(([a], [b]) => (rank.get(a) ?? 999) - (rank.get(b) ?? 999) || a.localeCompare(b));
+  } else if (resolvedGroupBy === 'creationDate') {
+    // Oldest creation day first (furthest past → today).
+    sectionEntries.sort(([a], [b]) => (a === 'none' ? 1 : b === 'none' ? -1 : a.localeCompare(b)));
   }
 
   const tags = tagsWithHierarchy?.map((t) => t.name);

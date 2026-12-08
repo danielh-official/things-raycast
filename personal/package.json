@@ -1,6 +1,13 @@
 {
   "commands": [
     {
+      "name": "show-last-created-list",
+      "title": "Show Last Created List",
+      "subtitle": "Things",
+      "description": "Open to-dos except future When dates, grouped by creation day, oldest first.",
+      "mode": "view"
+    },
+    {
       "name": "show-undated-list",
       "title": "Show Anytime (w/ No Start Date) List",
       "subtitle": "Things",
