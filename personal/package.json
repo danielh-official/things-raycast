@@ -8,6 +8,13 @@
       "mode": "view"
     },
     {
+      "name": "bulk-apply-kv",
+      "title": "Bulk Apply K/V Pair",
+      "subtitle": "Things (Requires K/V)",
+      "description": "Apply one key/value marker to multiple open to-dos (merges into notes; needs K/V markers enabled).",
+      "mode": "view"
+    },
+    {
       "name": "show-last-created-list",
       "title": "Show Last Created List",
       "subtitle": "Things",
@@ -78,7 +85,7 @@
       "required": false,
       "title": "K/V Note Markers",
       "label": "Enable K/V markers in notes",
-      "description": "When enabled, Show K/V Pair List can browse @key=value-style markers in open to-do notes. Off by default.",
+      "description": "When enabled, Show K/V Pair List and Bulk Apply K/V Pair work, and Add/Edit To-Do gain K/V controls. Off by default.",
       "default": false
     },
     {

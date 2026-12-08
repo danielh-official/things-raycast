@@ -115,3 +115,39 @@ export async function loadKvData(): Promise<KvData> {
   }));
 }
 
+export type KvApplyTodo = {
+  id: string;
+  name: string;
+  notes: string;
+};
+
+/**
+ * Open non-project to-dos for bulk K/V apply (id/name/notes only).
+ * Includes items with no existing markers so they can receive one.
+ */
+export async function loadOpenTodosForKvApply(): Promise<KvApplyTodo[]> {
+  const preferences = getPreferenceValues<Preferences>();
+  const { thingsAppIdentifier } = preferences;
+
+  return executeJxa(
+    `
+  const things = Application('${thingsAppIdentifier}');
+  const trashIds = new Set(things.lists.byId('TMTrashListSource').toDos().map((t) => t.id()));
+
+  const todos = things.toDos().reduce((out, todo) => {
+    const props = todo.properties();
+    if (props.status !== 'open' || props.pcls === 'project' || trashIds.has(props.id)) return out;
+    out.push({
+      id: props.id,
+      name: props.name || '',
+      notes: props.notes || '',
+    });
+    return out;
+  }, []);
+
+  todos.sort((a, b) => a.name.localeCompare(b.name));
+  return todos;
+`,
+    'Get open to-dos for K/V apply',
+  );
+}

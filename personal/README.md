@@ -17,6 +17,7 @@ npm run build -- --personal --latest
 | Command                              | What it shows                                                                                                                            |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Show K/V Pair List                   | Fields from open to-do notes (`@key=value`); status filter (All / Inbox / Today / …; empty fields hidden); drill into values then tasks by list (tag filter). Project notes inherited. Subtitle: Requires K/V (off by default). When enabled, Add/Edit To-Do gain K/V field+value controls. |
+| Bulk Apply K/V Pair                  | Pick multiple open to-dos and one field + values; merges markers into each note without wiping other text. Subtitle: Requires K/V. |
 | Show Last Created List               | Open to-dos except future When dates; grouped by creation day, oldest first (JXA).                                                       |
 | Show Logbook List                    | Logbook to-dos; grouped by logged day, newest first; SQL pages as you scroll. Subtitle: Requires DB.                                     |
 | Show Anytime (W/ No Start Date) List | AppleScript Anytime list, open to-dos with no When date (always JXA, not the SQL anytime query).                                         |

@@ -27,6 +27,8 @@ type Props = {
   /** useForm itemProps from the parent Add/Edit form. */
   itemProps: Record<string, object>;
   values: KvFormValues;
+  /** Overrides the default “leave blank to skip” blurb. */
+  description?: string;
 };
 
 /** Resolve field + values from form state (empty if nothing chosen). */
@@ -45,7 +47,7 @@ export function resolveKvFormInput(values: KvFormValues): { field: string; value
  * K/V form section: field select/input + value multiselect/input.
  * Only render when `enableKv` is on.
  */
-export function KvFormFields({ itemProps, values }: Props) {
+export function KvFormFields({ itemProps, values, description }: Props) {
   const preferences = getPreferenceValues<Preferences>();
   const prefs = normalizeKvPrefs({
     prefix: preferences.kvFieldPrefix,
@@ -65,7 +67,12 @@ export function KvFormFields({ itemProps, values }: Props) {
   return (
     <>
       <Form.Separator />
-      <Form.Description text={`K/V marker (${prefs.prefix}field${prefs.equator}value). Leave blank to skip.`} />
+      <Form.Description
+        text={
+          description ??
+          `K/V marker (${prefs.prefix}field${prefs.equator}value). Leave blank to skip.`
+        }
+      />
       <Form.Checkbox {...itemProps.kvCustomField} label="New field (free text)" title="K/V Field" />
       {values.kvCustomField ? (
         <Form.TextField

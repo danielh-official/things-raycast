@@ -2,7 +2,7 @@
 
 ## Features
 
-- [x] Key-value pairs in item notes — Show K/V Pair List + Add/Edit form fields when `enableKv` is on; project notes inherited for filtering; configurable prefix/equator
+- [x] Key-value pairs in item notes — Show K/V Pair List + Bulk Apply K/V Pair + Add/Edit form fields when `enableKv` is on; project notes inherited for filtering; configurable prefix/equator
 - [ ] Journaling and/or date recognition in notes
 - [ ] Habit tracking with todos
 - [x] Show Last Created List — in `personal/` (grouped by creation day, oldest first; excludes future When)
