@@ -1,6 +1,13 @@
 {
   "commands": [
     {
+      "name": "show-kv-list",
+      "title": "Show K/V Pair List",
+      "subtitle": "Things (Requires K/V)",
+      "description": "Browse key/value markers in open to-do notes (fields → values → tasks; needs K/V markers enabled).",
+      "mode": "view"
+    },
+    {
       "name": "show-last-created-list",
       "title": "Show Last Created List",
       "subtitle": "Things",
@@ -62,6 +69,35 @@
       "subtitle": "Things (Requires DB)",
       "description": "Today to-dos with a reminder time, sectioned Morning / Afternoon / Evening / Night (needs database access).",
       "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "enableKv",
+      "type": "checkbox",
+      "required": false,
+      "title": "K/V Note Markers",
+      "label": "Enable K/V markers in notes",
+      "description": "When enabled, Show K/V Pair List can browse @key=value-style markers in open to-do notes. Off by default.",
+      "default": false
+    },
+    {
+      "name": "kvFieldPrefix",
+      "type": "textfield",
+      "required": false,
+      "title": "K/V Field Prefix",
+      "description": "Character(s) before a field name in to-do notes (e.g. @ in @key=value, or $ in $key: value). Used when K/V markers are enabled.",
+      "default": "@",
+      "placeholder": "@"
+    },
+    {
+      "name": "kvEquator",
+      "type": "textfield",
+      "required": false,
+      "title": "K/V Equator",
+      "description": "Separator between field and value (e.g. = in @key=value, or : in $key: value). Used when K/V markers are enabled.",
+      "default": "=",
+      "placeholder": "="
     }
   ]
 }
