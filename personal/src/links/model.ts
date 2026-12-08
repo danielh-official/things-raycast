@@ -11,14 +11,7 @@ export const SMART_LIST_TITLES: Record<SmartList, string> = {
 };
 
 /** Section order in link detail. */
-export const SMART_LIST_SECTION_ORDER: SmartList[] = [
-  'inbox',
-  'today',
-  'anytime',
-  'upcoming',
-  'someday',
-  'other',
-];
+export const SMART_LIST_SECTION_ORDER: SmartList[] = ['inbox', 'today', 'anytime', 'upcoming', 'someday', 'other'];
 
 /** Exclusive classification precedence when a to-do is in several lists. */
 const CLASSIFY_ORDER: Exclude<SmartList, 'other'>[] = ['today', 'inbox', 'upcoming', 'anytime', 'someday'];

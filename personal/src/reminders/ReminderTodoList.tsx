@@ -3,11 +3,7 @@ import { useCallback, useMemo, useRef } from 'react';
 
 import DatabaseRequiredView from '../components/DatabaseRequiredView';
 import TodoList from '../components/TodoList';
-import {
-  REMINDER_PERIOD_ORDER,
-  REMINDER_PERIOD_TITLES,
-  reminderPeriod,
-} from '../db/reminder';
+import { REMINDER_PERIOD_ORDER, REMINDER_PERIOD_TITLES, reminderPeriod } from '../db/reminder';
 import { hasReminder, isEvening, loadTodayWithMeta, type TodayRowMeta } from '../db/today';
 import type { Todo } from '../types';
 
@@ -59,17 +55,7 @@ function ReminderTodoListInner({ withReminder }: { withReminder: boolean }) {
     [withReminder],
   );
 
-  const sectionOrder = useMemo(
-    () => (withReminder ? [...REMINDER_PERIOD_ORDER] : ['now', 'evening']),
-    [withReminder],
-  );
+  const sectionOrder = useMemo(() => (withReminder ? [...REMINDER_PERIOD_ORDER] : ['now', 'evening']), [withReminder]);
 
-  return (
-    <TodoList
-      commandListName="today"
-      loadTodos={loadTodos}
-      getSection={getSection}
-      sectionOrder={sectionOrder}
-    />
-  );
+  return <TodoList commandListName="today" loadTodos={loadTodos} getSection={getSection} sectionOrder={sectionOrder} />;
 }

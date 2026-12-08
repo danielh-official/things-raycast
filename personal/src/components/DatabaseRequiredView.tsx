@@ -26,11 +26,7 @@ export default function DatabaseRequiredView({ feature }: Props) {
 > This uses an unofficial Things format and may break after a Things update.`}
       actions={
         <ActionPanel>
-          <Action
-            title="Open Extension Preferences"
-            icon={Icon.Gear}
-            onAction={openExtensionPreferences}
-          />
+          <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
         </ActionPanel>
       }
     />

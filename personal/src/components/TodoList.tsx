@@ -126,7 +126,8 @@ export default function TodoList({
 
   const paged = usePromise(
     (loader: NonNullable<TodoListProps['loadTodosPage']>) =>
-      async (options: { page: number; lastItem?: Todo; cursor?: unknown }) => loader(options),
+      async (options: { page: number; lastItem?: Todo; cursor?: unknown }) =>
+        loader(options),
     // Stable module-level loaders only — a new function identity resets pagination.
     [loadTodosPage as NonNullable<TodoListProps['loadTodosPage']>],
     { execute: paginated },
@@ -257,9 +258,7 @@ export default function TodoList({
             const dateCmp = (a: string, b: string) =>
               dateGroupOrder === 'desc' ? b.localeCompare(a) : a.localeCompare(b);
             for (const section of Object.values(acc)) {
-              section.todos.sort(
-                (a, b) => dateCmp(a.creationDate, b.creationDate) || a.name.localeCompare(b.name),
-              );
+              section.todos.sort((a, b) => dateCmp(a.creationDate, b.creationDate) || a.name.localeCompare(b.name));
             }
             return acc;
           })()

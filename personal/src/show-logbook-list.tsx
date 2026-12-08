@@ -20,11 +20,6 @@ export default function Command() {
   }
 
   return (
-    <TodoList
-      commandListName="logbook"
-      loadTodosPage={loadTodosPage}
-      groupBy="creationDate"
-      dateGroupOrder="desc"
-    />
+    <TodoList commandListName="logbook" loadTodosPage={loadTodosPage} groupBy="creationDate" dateGroupOrder="desc" />
   );
 }

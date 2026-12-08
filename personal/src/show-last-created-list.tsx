@@ -98,12 +98,7 @@ async function loadLastCreatedTodos(): Promise<Todo[]> {
 }
 
 const Command = () => (
-  <TodoList
-    commandListName="anytime"
-    loadTodos={loadLastCreatedTodos}
-    groupBy="creationDate"
-    displayActivationDates
-  />
+  <TodoList commandListName="anytime" loadTodos={loadLastCreatedTodos} groupBy="creationDate" displayActivationDates />
 );
 
 export default Command;

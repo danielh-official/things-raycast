@@ -29,10 +29,7 @@ export function LinkDetail({ nodeKey, data, revalidate }: LinkDetailProps) {
     return detail.todoIds.map((id) => todosById.get(id)).filter((t): t is Todo => Boolean(t));
   }, [detail, todosById]);
 
-  const byList = useMemo(
-    () => groupTodosBySmartList(linkedTodos, data.membership),
-    [linkedTodos, data.membership],
-  );
+  const byList = useMemo(() => groupTodosBySmartList(linkedTodos, data.membership), [linkedTodos, data.membership]);
 
   if (!detail) {
     return (
@@ -80,15 +77,7 @@ export function LinkDetail({ nodeKey, data, revalidate }: LinkDetailProps) {
   );
 }
 
-function SublinkItem({
-  link,
-  data,
-  revalidate,
-}: {
-  link: LinkRow;
-  data: LinksData;
-  revalidate: () => void;
-}) {
+function SublinkItem({ link, data, revalidate }: { link: LinkRow; data: LinksData; revalidate: () => void }) {
   return (
     <List.Item
       title={link.title}

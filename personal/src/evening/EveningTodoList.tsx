@@ -17,7 +17,5 @@ export default function EveningTodoList({ evening, feature }: Props) {
     return <DatabaseRequiredView feature={feature} />;
   }
 
-  return (
-    <TodoList commandListName="today" loadTodos={() => loadTodayByEvening(evening)} />
-  );
+  return <TodoList commandListName="today" loadTodos={() => loadTodayByEvening(evening)} />;
 }
