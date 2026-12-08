@@ -16,7 +16,7 @@
     },
     {
       "name": "show-undated-list",
-      "title": "Show Anytime (w/ No Start Date) List",
+      "title": "Show Anytime (W/ No Start Date) List",
       "subtitle": "Things",
       "description": "Anytime to-dos that have no When date (excludes items also on Today).",
       "mode": "view"
@@ -51,14 +51,14 @@
     },
     {
       "name": "show-today-wo-reminder-times-list",
-      "title": "Show Today (w/o Reminder Times) List",
+      "title": "Show Today (W/o Reminder Times) List",
       "subtitle": "Things (Requires DB)",
       "description": "Today to-dos without a reminder time, sectioned Now vs This Evening (needs database access).",
       "mode": "view"
     },
     {
       "name": "show-today-w-reminder-times-list",
-      "title": "Show Today (w/ Reminder Times) List",
+      "title": "Show Today (W/ Reminder Times) List",
       "subtitle": "Things (Requires DB)",
       "description": "Today to-dos with a reminder time, sectioned Morning / Afternoon / Evening / Night (needs database access).",
       "mode": "view"

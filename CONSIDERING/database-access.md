@@ -19,8 +19,8 @@ Commands are always registered; if **Read directly from Things database** is off
 
 | Command                                  | Filter / sections                                                                 |
 | ---------------------------------------- | --------------------------------------------------------------------------------- |
-| Show Today (w/o Reminder Times) List     | Today, no `reminderTime`; sections **Now** / **This Evening** (`startBucket`)     |
-| Show Today (w/ Reminder Times) List      | Today, `reminderTime` set; sections Morning / Afternoon / Evening / Night by hour |
+| Show Today (W/o Reminder Times) List     | Today, no `reminderTime`; sections **Now** / **This Evening** (`startBucket`)     |
+| Show Today (W/ Reminder Times) List      | Today, `reminderTime` set; sections Morning / Afternoon / Evening / Night by hour |
 
 `reminderTime` is packed as `hour<<26 | minute<<20` (things.py). Periods: Morning 12 am–11:59 am, Afternoon 12 pm–3:59 pm, Evening 4:00 pm–7:59 pm, Night 8:00 pm–11:59 pm. Same DB gate as the Now/Evening commands.
 

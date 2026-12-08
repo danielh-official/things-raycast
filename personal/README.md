@@ -18,12 +18,12 @@ npm run build -- --personal --latest
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | Show Last Created List                 | Open to-dos except future When dates; grouped by creation day, oldest first (JXA). |
 | Show Logbook List                      | Logbook to-dos; grouped by logged day, newest first; SQL pages as you scroll. Subtitle: Requires DB. |
-| Show Anytime (w/ No Start Date) List | AppleScript Anytime list, open to-dos with no When date (always JXA, not the SQL anytime query).         |
+| Show Anytime (W/ No Start Date) List | AppleScript Anytime list, open to-dos with no When date (always JXA, not the SQL anytime query).         |
 | Show Deadlines List                   | Open to-dos with a real deadline, via JXA (skips Trash and recurring placeholders), grouped by due date. |
 | Show Links List                       | Domains with linked open to-dos; drill into path/URL for sublinks and tasks by list. |
 | Show Today (Now) List                      | Today to-dos that are not This Evening (`startBucket ≠ 1`). Subtitle: Requires DB. |
 | Show Today (This Evening) List             | Today to-dos marked This Evening (`startBucket = 1`). Subtitle: Requires DB. |
-| Show Today (w/o Reminder Times) List       | Today without `reminderTime`, sectioned Now / This Evening. Subtitle: Requires DB. |
-| Show Today (w/ Reminder Times) List        | Today with `reminderTime`, sectioned Morning / Afternoon / Evening / Night. Subtitle: Requires DB. |
+| Show Today (W/o Reminder Times) List       | Today without `reminderTime`, sectioned Now / This Evening. Subtitle: Requires DB. |
+| Show Today (W/ Reminder Times) List        | Today with `reminderTime`, sectioned Morning / Afternoon / Evening / Night. Subtitle: Requires DB. |
 
 Commands that need the database always appear (root search subtitle `Things (Requires DB)`); with the preference off they open a screen that links to extension preferences. There is no Raycast command `flags` field, so this is labeled via subtitle.
