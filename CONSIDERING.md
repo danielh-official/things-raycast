@@ -9,6 +9,7 @@
 - [ ] Command: see all todos, sorted by options like last created at ascending
 - [ ] Habit tracking with todos
 - [x] Show Anytime (w/ No Start Date) List — in `personal/`
+- [x] Show Deadlines List — in `personal/`
 
 ## Meta
 

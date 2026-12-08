@@ -6,6 +6,13 @@
       "subtitle": "Things",
       "description": "Anytime to-dos that have no When date (excludes items also on Today).",
       "mode": "view"
+    },
+    {
+      "name": "show-deadlines-list",
+      "title": "Show Deadlines List",
+      "subtitle": "Things",
+      "description": "Open to-dos that have a deadline, sorted by due date.",
+      "mode": "view"
     }
   ]
 }

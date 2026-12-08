@@ -1,10 +1,12 @@
-// Local fork of upstream components/TodoList.tsx: adds optional `filterTodos`.
-// Re-copy from upstream when that file changes, then re-apply the filter prop.
+// Local fork of upstream components/TodoList.tsx: adds filterTodos, loadTodos, groupBy.
+// Re-copy from upstream when that file changes, then re-apply those props.
 import { List, getPreferenceValues, Icon } from '@raycast/api';
 import { useCachedPromise } from '@raycast/utils';
+import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
 import { getListTodos, getCollections } from '../api';
+import { getLocalToday } from '../helpers';
 import { plural } from '../utils';
 
 import TodoListEmptyView from './TodoListEmptyView';
@@ -19,6 +21,8 @@ type TodoListProps = {
   filterTodos?: (todo: Todo) => boolean;
   /** Override the default `getListTodos(commandListName)` fetch (e.g. force JXA). */
   loadTodos?: () => Promise<Todo[]>;
+  /** Sectioning; default follows the groupByProjectOrArea preference. */
+  groupBy?: 'projectOrArea' | 'dueDate' | 'none';
 };
 
 type Section = { title?: string; todos: Todo[] };
@@ -71,7 +75,23 @@ function buildTagHierarchy(tags: TagWithParent[]) {
   return { ancestorPath, getDescendants };
 }
 
-export default function TodoList({ commandListName, displayActivationDates, filterTodos, loadTodos }: TodoListProps) {
+function dueDateSectionTitle(dueDate: string): string {
+  const diff = dayjs(dueDate).diff(getLocalToday(), 'day');
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff === -1) return 'Yesterday';
+  if (diff < -1) return `${-diff} days ago`;
+  if (diff < 15) return dayjs(dueDate).format('dddd, MMM D');
+  return dayjs(dueDate).format('MMM D, YYYY');
+}
+
+export default function TodoList({
+  commandListName,
+  displayActivationDates,
+  filterTodos,
+  loadTodos,
+  groupBy,
+}: TodoListProps) {
   const preferences = getPreferenceValues<Preferences>();
 
   const [searchText, setSearchText] = useState('');
@@ -170,16 +190,24 @@ export default function TodoList({ commandListName, displayActivationDates, filt
     return <ErrorView error={error} onRetry={() => mutate()} />;
   }
 
-  const groupByProjectOrArea = preferences.groupByProjectOrArea !== false;
+  const resolvedGroupBy = groupBy ?? (preferences.groupByProjectOrArea !== false ? 'projectOrArea' : 'none');
 
-  const sections: Record<string, Section> = groupByProjectOrArea
-    ? (filteredTodos?.reduce<Record<string, Section>>((acc, todo) => {
-        const key = todo.project?.id || todo.area?.id || 'no-project-or-area';
-        acc[key] ??= { title: todo.project?.name || todo.area?.name, todos: [] };
-        acc[key].todos.push(todo);
-        return acc;
-      }, {}) ?? {})
-    : { 'no-project-or-area': { title: undefined, todos: filteredTodos ?? [] } };
+  const sections: Record<string, Section> =
+    resolvedGroupBy === 'dueDate'
+      ? (filteredTodos?.reduce<Record<string, Section>>((acc, todo) => {
+          const key = todo.dueDate || 'none';
+          acc[key] ??= { title: todo.dueDate ? dueDateSectionTitle(todo.dueDate) : 'No deadline', todos: [] };
+          acc[key].todos.push(todo);
+          return acc;
+        }, {}) ?? {})
+      : resolvedGroupBy === 'projectOrArea'
+        ? (filteredTodos?.reduce<Record<string, Section>>((acc, todo) => {
+            const key = todo.project?.id || todo.area?.id || 'no-project-or-area';
+            acc[key] ??= { title: todo.project?.name || todo.area?.name, todos: [] };
+            acc[key].todos.push(todo);
+            return acc;
+          }, {}) ?? {})
+        : { 'no-project-or-area': { title: undefined, todos: filteredTodos ?? [] } };
 
   const tags = tagsWithHierarchy?.map((t) => t.name);
 
