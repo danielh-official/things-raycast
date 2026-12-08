@@ -25,6 +25,8 @@ type TodoListProps = {
   loadTodos?: () => Promise<Todo[]>;
   /** Sectioning; default follows the groupByProjectOrArea preference. Ignored when `getSection` is set. */
   groupBy?: 'projectOrArea' | 'dueDate' | 'creationDate' | 'none';
+  /** For `groupBy: 'creationDate'`: day order. Default ascending (oldest first). */
+  dateGroupOrder?: 'asc' | 'desc';
   /** Custom sections (e.g. Now/Evening or reminder periods). */
   getSection?: (todo: Todo) => TodoSection;
   /** Preferred section key order when using `getSection`. */
@@ -97,6 +99,7 @@ export default function TodoList({
   filterTodos,
   loadTodos,
   groupBy,
+  dateGroupOrder = 'asc',
   getSection,
   sectionOrder,
 }: TodoListProps) {
@@ -226,9 +229,11 @@ export default function TodoList({
                 out[key].todos.push(todo);
                 return out;
               }, {}) ?? {};
+            const dateCmp = (a: string, b: string) =>
+              dateGroupOrder === 'desc' ? b.localeCompare(a) : a.localeCompare(b);
             for (const section of Object.values(acc)) {
               section.todos.sort(
-                (a, b) => a.creationDate.localeCompare(b.creationDate) || a.name.localeCompare(b.name),
+                (a, b) => dateCmp(a.creationDate, b.creationDate) || a.name.localeCompare(b.name),
               );
             }
             return acc;
@@ -247,8 +252,11 @@ export default function TodoList({
     const rank = new Map(sectionOrder.map((k, i) => [k, i]));
     sectionEntries.sort(([a], [b]) => (rank.get(a) ?? 999) - (rank.get(b) ?? 999) || a.localeCompare(b));
   } else if (resolvedGroupBy === 'creationDate') {
-    // Oldest creation day first (furthest past → today).
-    sectionEntries.sort(([a], [b]) => (a === 'none' ? 1 : b === 'none' ? -1 : a.localeCompare(b)));
+    sectionEntries.sort(([a], [b]) => {
+      if (a === 'none') return 1;
+      if (b === 'none') return -1;
+      return dateGroupOrder === 'desc' ? b.localeCompare(a) : a.localeCompare(b);
+    });
   }
 
   const tags = tagsWithHierarchy?.map((t) => t.name);

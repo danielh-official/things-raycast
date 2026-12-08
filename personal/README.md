@@ -17,6 +17,7 @@ npm run build -- --personal --latest
 | Command                              | What it shows                                                                                            |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | Show Last Created List                 | Open to-dos except future When dates; grouped by creation day, oldest first (JXA). |
+| Show Logbook List                      | Logbook to-dos; grouped by logged day, newest first (JXA). |
 | Show Anytime (w/ No Start Date) List | AppleScript Anytime list, open to-dos with no When date (always JXA, not the SQL anytime query).         |
 | Show Deadlines List                   | Open to-dos with a real deadline, via JXA (skips Trash and recurring placeholders), grouped by due date. |
 | Show Links List                       | Domains with linked open to-dos; drill into path/URL for sublinks and tasks by list. |

@@ -8,6 +8,13 @@
       "mode": "view"
     },
     {
+      "name": "show-logbook-list",
+      "title": "Show Logbook List",
+      "subtitle": "Things",
+      "description": "Completed and canceled to-dos, grouped by logged day, newest first.",
+      "mode": "view"
+    },
+    {
       "name": "show-undated-list",
       "title": "Show Anytime (w/ No Start Date) List",
       "subtitle": "Things",
