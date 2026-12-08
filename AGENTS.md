@@ -73,8 +73,10 @@ opening a PR through `npm run publish`, instead of shipping a separate extension
      in its working folder (checks out the repo's commits), which here is this repo. The
      script publishes from a throwaway repo in the temp folder instead (`scripts/publish-repo.mts`).
    - `LATEST` (tracked, like `UPSTREAM`) holds the commit of this repo whose `modification/` was last
-     published; the script writes it after a successful publish, so commit it. The next PR's commit
-     message lists the commits that touched `modification/` since then.
+     published; the script writes it after a successful publish — commit it (and `UPSTREAM`) before
+     the next publish. Publish refuses dirty pins and refuses `modification/` entries already on
+     upstream. The next PR's commit message lists the commits that touched `modification/` since
+     `LATEST`.
    - First publish done: PR https://github.com/raycast/extensions/pull/34582 (`LATEST` was set by hand
      to `c2ca7ec`, the commit that was HEAD when it was published).
    - Close PR #34451 afterward with a short note linking the new PR.

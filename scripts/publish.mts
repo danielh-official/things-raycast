@@ -18,18 +18,21 @@
 //
 // LATEST holds the commit of this repo whose modification/ was last published. The next PR's
 // commit message lists the commits that touched modification/ since then. The script writes it
-// after a successful publish; commit it, like UPSTREAM.
+// after a successful publish; commit it (and UPSTREAM) before the next publish.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { findRedundantModification } from './publish-checks.mts';
 import { createPublishRepo } from './publish-repo.mts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const buildDir = join(root, 'build');
+const modDir = join(root, 'modification');
 const latestFile = join(root, 'LATEST');
+const upstreamFile = join(root, 'UPSTREAM');
 const dryRun = process.argv.includes('--dry-run');
 
 if (!dryRun && !process.stdin.isTTY) {
@@ -39,15 +42,34 @@ if (!dryRun && !process.stdin.isTTY) {
 
 const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 
-// LATEST must say which commit was published, so modification/ has to match HEAD.
-if (git('status', '--porcelain', '--', 'modification')) {
-  const problem = 'modification/ has uncommitted changes, so LATEST would not describe what is published.';
+function failOrWarn(problem: string) {
   if (!dryRun) {
-    console.error(`${problem} Commit them first.`);
+    console.error(problem);
     process.exit(1);
   }
   console.warn(`Warning: ${problem}`);
 }
+
+// Previous publish writes LATEST (and --latest moves UPSTREAM). Those pins must be committed
+// before another publish, or the PR message / baseline will be wrong.
+if (git('status', '--porcelain', '--', 'LATEST', 'UPSTREAM')) {
+  failOrWarn('Commit LATEST and UPSTREAM from the last publish before publishing again.');
+}
+
+// LATEST must say which commit was published, so modification/ has to match HEAD.
+if (git('status', '--porcelain', '--', 'modification')) {
+  failOrWarn('modification/ has uncommitted changes, so LATEST would not describe what is published. Commit them first.');
+}
+
+if (existsSync(latestFile)) {
+  const latest = readFileSync(latestFile, 'utf8').trim();
+  try {
+    git('merge-base', '--is-ancestor', latest, 'HEAD');
+  } catch {
+    failOrWarn(`LATEST (${latest.slice(0, 12)}) is not an ancestor of HEAD; fix LATEST before publishing.`);
+  }
+}
+
 const head = git('rev-parse', 'HEAD');
 
 function run(command: string, args: string[], cwd = root) {
@@ -63,12 +85,22 @@ function run(command: string, args: string[], cwd = root) {
 
 // Move the pin to upstream main and assemble the modified extension (not vanilla).
 run('node', ['scripts/build.mts', '--latest', '--no-compile']);
+
+const upstream = readFileSync(upstreamFile, 'utf8').trim();
+const upstreamDir = join(root, '.cache', upstream);
+const redundant = findRedundantModification(modDir, upstreamDir);
+if (redundant.length) {
+  const detail = redundant.map((line) => `  - ${line}`).join('\n');
+  failOrWarn(
+    `modification/ still contains work already on upstream ${upstream.slice(0, 12)}. Remove it before publishing so the PR stays focused:\n${detail}`,
+  );
+}
+
 run('npm', ['install'], buildDir);
 run('npm', ['run', 'lint']);
 run('npx', ['vitest', 'run']);
 
 const pkg = JSON.parse(readFileSync(join(buildDir, 'package.json'), 'utf8'));
-const upstream = readFileSync(join(root, 'UPSTREAM'), 'utf8').trim();
 const commands: string[] = pkg.commands.map((c: { name: string }) => c.name);
 console.log(`
 Ready to publish "${pkg.title}" (${commands.length} commands, contributors: ${pkg.contributors.join(', ')})
@@ -101,7 +133,7 @@ const publishDir = mkdtempSync(join(tmpdir(), 'things-publish-'));
 if (!dryRun) process.on('exit', () => rmSync(publishDir, { recursive: true, force: true }));
 createPublishRepo({
   dir: publishDir,
-  upstreamDir: join(root, '.cache', upstream),
+  upstreamDir,
   buildDir,
   upstreamSha: upstream,
   messages,
