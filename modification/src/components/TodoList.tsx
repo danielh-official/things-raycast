@@ -24,6 +24,7 @@ type TodoListProps = {
 };
 
 type Section = { title?: string; todos: Todo[] };
+type TodoLoader = () => Promise<Todo[]>;
 
 const ALL_TAGS = 'all';
 const NO_TAG = 'none';
@@ -231,6 +232,7 @@ export default function TodoList({ commandListName, displayActivationDates, load
               todo={todo}
               refreshTodos={mutate}
               commandListName={commandListName}
+              loadTodos={loadTodos as TodoLoader | undefined}
               displayActivationDates={displayActivationDates}
               tags={tags}
               lists={lists}
@@ -246,6 +248,7 @@ export default function TodoList({ commandListName, displayActivationDates, load
                 todo={todo}
                 refreshTodos={mutate}
                 commandListName={commandListName}
+                loadTodos={loadTodos as TodoLoader | undefined}
                 displayActivationDates={displayActivationDates}
                 tags={tags}
                 lists={lists}
