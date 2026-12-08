@@ -1,22 +1,5 @@
 {
-  "contributors": [
-    "danielhaven"
-  ],
   "commands": [
-    {
-      "name": "view-tags",
-      "title": "Show Tags",
-      "subtitle": "Things",
-      "description": "Browse, edit, merge and clean up Things tags.",
-      "mode": "view"
-    },
-    {
-      "name": "create-tag",
-      "title": "Add New Tag",
-      "subtitle": "Things",
-      "description": "Create a Things tag, optionally under a parent tag.",
-      "mode": "view"
-    },
     {
       "name": "show-deadlines-list",
       "title": "Show Deadlines List",
