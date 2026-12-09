@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 
 import { getListTodos, getCollections } from '../api';
 import { loadProgressForTodos } from '../db/progress';
+import { isJxaRepeatingTemplateHeuristic, loadRepeatingMasterIds } from '../db/repeating';
 import { getLocalToday } from '../helpers';
 import { plural } from '../utils';
 
@@ -41,6 +42,12 @@ type TodoListProps = {
   sectionOrder?: string[];
   /** Always offer View Items (e.g. Show Checklists before progress meta loads). */
   forceViewItems?: boolean;
+  /**
+   * Hide repeating templates (masters) from this list. Default true.
+   * DB: filter by master UUID set. Without DB: year-4001 due-date heuristic only.
+   * Set false for Show Repeating List.
+   */
+  hideRepeatingTemplates?: boolean;
 };
 
 type Section = { title?: string; todos: Todo[] };
@@ -114,6 +121,7 @@ export default function TodoList({
   getSection,
   sectionOrder,
   forceViewItems,
+  hideRepeatingTemplates = true,
 }: TodoListProps) {
   const preferences = getPreferenceValues<Preferences>();
   const paginated = !!loadTodosPage;
@@ -137,15 +145,35 @@ export default function TodoList({
     { execute: paginated },
   );
 
+  const { data: repeatingMasterIds, revalidate: revalidateRepeatingMasters } = useCachedPromise(
+    async () => {
+      try {
+        return await loadRepeatingMasterIds();
+      } catch {
+        return [] as string[];
+      }
+    },
+    [],
+    { execute: hideRepeatingTemplates && preferences.useUnofficialApi },
+  );
+
   const loadedTodos = paginated ? paged.data : cached.data;
   const isLoading = paginated ? paged.isLoading : cached.isLoading;
   const error = paginated ? paged.error : cached.error;
   const pagination = paginated ? paged.pagination : undefined;
 
-  const todos = useMemo(
-    () => (filterTodos ? loadedTodos?.filter(filterTodos) : loadedTodos),
-    [loadedTodos, filterTodos],
-  );
+  const todos = useMemo(() => {
+    let list = filterTodos ? loadedTodos?.filter(filterTodos) : loadedTodos;
+    if (!list || !hideRepeatingTemplates) return list;
+
+    if (preferences.useUnofficialApi) {
+      if (!repeatingMasterIds?.length) return list;
+      const masters = new Set(repeatingMasterIds);
+      return list.filter((todo) => !masters.has(todo.id));
+    }
+
+    return list.filter((todo) => !isJxaRepeatingTemplateHeuristic(todo));
+  }, [loadedTodos, filterTodos, hideRepeatingTemplates, preferences.useUnofficialApi, repeatingMasterIds]);
 
   const progressIdsKey = useMemo(() => (todos?.length ? todos.map((t) => t.id).sort().join(',') : ''), [todos]);
 
@@ -170,6 +198,9 @@ export default function TodoList({
     }
     if (preferences.useUnofficialApi) {
       await revalidateProgress();
+      if (hideRepeatingTemplates) {
+        await revalidateRepeatingMasters();
+      }
     }
   };
 

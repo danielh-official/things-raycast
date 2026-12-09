@@ -14,7 +14,7 @@
 - [x] Show Today (W/ / W/o Reminder Times) List — in `personal/` (`reminderTime` + sections; gated on DB preference)
 - [x] Show progress circle for projects and checklists — in `personal/` (DB when preference on; omitted when off); pace vs deadline when due
 - [x] Show Projects List / Show Checklists — in `personal/` (Requires DB; progress + pace; View Items index, project headings as sections)
-- [ ] Show repeating list and filter out repeating todos from all other views
+- [x] Show Repeating List — in `personal/` (Requires DB; templates only); other views hide templates (DB ids; JXA fallback = year-4001 due)
 
 ## Meta
 

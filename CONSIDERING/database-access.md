@@ -31,3 +31,5 @@ Commands are always registered; if **Read directly from Things database** is off
 **Progress circles** (`personal/` enrichment on list rows): project and checklist rings need the DB for completed/total counts. When **Read directly from Things database** is off, rings are omitted and lists still work. With a deadline, a pace accessory (tasks/days ahead or behind) uses When or creation → due.
 
 **Show Projects List / Show Checklists** (`personal/`): open projects, or open to-dos that have checklist items. Gated with `DatabaseRequiredView` (same preference). **View Items** drills into project to-dos (Things headers → list sections) or checklist lines; same DB preference.
+
+**Show Repeating List** (`personal/`): open repeating **templates** (masters: `rt1_recurrenceRule` set, `rt1_repeatingTemplate` null), including paused templates (still masters). JXA cannot distinguish templates from instances, so this command uses `DatabaseRequiredView` when DB is off. Personal `TodoList` hides masters from other views when DB is on (instances stay); without DB it only drops the year-4001 due-date heuristic (same as Show Deadlines).

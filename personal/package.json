@@ -83,6 +83,13 @@
       "subtitle": "Things (Requires DB)",
       "description": "Open to-dos that have a checklist, with completion rings and deadline pace (needs database access).",
       "mode": "view"
+    },
+    {
+      "name": "show-repeating-list",
+      "title": "Show Repeating List",
+      "subtitle": "Things (Requires DB)",
+      "description": "Open repeating templates only (needs database access; other lists hide templates when DB is on).",
+      "mode": "view"
     }
   ],
   "preferences": [
