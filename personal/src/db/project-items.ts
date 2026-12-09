@@ -4,6 +4,7 @@ import { NEXT_INSTANCE_PLACEHOLDER, resolveEffectiveDates } from '../things-inte
 import type { Area, Todo } from '../types';
 
 import { findThingsDBPath } from './path';
+import { REPEATING_MASTER_SQL } from './repeating';
 
 type ProjectContentRow = {
   id: string;
@@ -119,7 +120,12 @@ export async function loadProjectItemSections(
       AND t.trashed = 0
       AND (
         t.type = 2
-        OR (t.type = 0 AND t.status IN (0, 2))
+        OR (
+          t.type = 0
+          AND t.status IN (0, 2)
+          -- Hide repeating templates (incl. paused); keep open instances.
+          AND NOT (${REPEATING_MASTER_SQL})
+        )
       )
     ORDER BY t."index" ASC
   `,
