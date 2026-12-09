@@ -13,6 +13,7 @@
 - [x] Show Today (Now) List / Show Today (This Evening) List — in `personal/` (`startBucket`; gated on DB preference)
 - [x] Show Today (W/ / W/o Reminder Times) List — in `personal/` (`reminderTime` + sections; gated on DB preference)
 - [ ] Show progress circle for projects and checklists (checklists may require DB access)
+- [ ] Show repeating list and filter out repeating todos from all other views
 
 ## Meta
 
