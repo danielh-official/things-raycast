@@ -12,7 +12,7 @@
 - [x] Show Links List — in `personal/` (group by URL path; detail: sublinks + tasks by list)
 - [x] Show Today (Now) List / Show Today (This Evening) List — in `personal/` (`startBucket`; gated on DB preference)
 - [x] Show Today (W/ / W/o Reminder Times) List — in `personal/` (`reminderTime` + sections; gated on DB preference)
-- [x] Show progress circle for projects and checklists — in `personal/` (DB when preference on; omitted when off)
+- [x] Show progress circle for projects and checklists — in `personal/` (DB when preference on; omitted when off); pace vs deadline when due
 - [ ] Show repeating list and filter out repeating todos from all other views
 
 ## Meta

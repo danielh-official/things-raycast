@@ -28,4 +28,4 @@ Commands are always registered; if **Read directly from Things database** is off
 
 **Show Undated List** (`personal/`, AppleScript path): Anytime where `activationDate` is empty — that is “no When date,” which still allows a deadline. Implemented without database access.
 
-**Progress circles** (`personal/` enrichment on list rows): project and checklist rings need the DB for completed/total counts. When **Read directly from Things database** is off, rings are omitted and lists still work.
+**Progress circles** (`personal/` enrichment on list rows): project and checklist rings need the DB for completed/total counts. When **Read directly from Things database** is off, rings are omitted and lists still work. With a deadline, a pace accessory (tasks/days ahead or behind) uses When or creation → due.

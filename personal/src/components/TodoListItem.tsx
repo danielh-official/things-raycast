@@ -2,6 +2,7 @@ import { List, Icon, Color } from '@raycast/api';
 import { getProgressIcon } from '@raycast/utils';
 import dayjs from 'dayjs';
 
+import { formatPace, paceStartDate } from '../db/pace';
 import type { ProgressCounts } from '../db/progress';
 import { getDeadlineColor, getLocalToday, getTodoIcon } from '../helpers';
 
@@ -72,6 +73,16 @@ export default function TodoListItem({
       icon: getProgressIcon(progressFraction, Color.Blue),
       tooltip: progressTooltip,
     });
+  }
+
+  if (progress && progress.total > 0 && todo.dueDate) {
+    const pace = formatPace(progress, todo.dueDate, paceStartDate(todo.activationDate, todo.creationDate));
+    if (pace) {
+      accessories.push({
+        text: { value: pace.text, color: pace.color },
+        tooltip: pace.tooltip,
+      });
+    }
   }
 
   if (todo.tags) {
