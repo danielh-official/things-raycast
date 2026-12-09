@@ -112,7 +112,9 @@ export default function TodoListItem({
           value: getProgressIcon(progressFraction, Color.Blue),
           tooltip: `${progressTooltip} completed`,
         }
-      : getTodoIcon(todo);
+      : todo.status === 'canceled'
+        ? { source: Icon.XMarkCircle, tintColor: Color.Red }
+        : getTodoIcon(todo);
 
   return (
     <List.Item

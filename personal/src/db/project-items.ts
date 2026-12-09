@@ -119,7 +119,7 @@ export async function loadProjectItemSections(
       AND t.trashed = 0
       AND (
         t.type = 2
-        OR (t.type = 0 AND t.status = 0)
+        OR (t.type = 0 AND t.status IN (0, 2))
       )
     ORDER BY t."index" ASC
   `,

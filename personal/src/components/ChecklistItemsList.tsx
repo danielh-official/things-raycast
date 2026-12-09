@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Color, Icon, List, getPreferenceValues } from '@raycast/api';
 import { useCachedPromise } from '@raycast/utils';
 
-import { loadChecklistItems } from '../db/checklist-items';
+import { loadChecklistItems, type ChecklistItemRow } from '../db/checklist-items';
 import type { Todo } from '../types';
 
 import DatabaseRequiredView from './DatabaseRequiredView';
@@ -12,6 +12,12 @@ type ChecklistItemsListProps = {
   todo: Todo;
   parentRefresh: () => Promise<void>;
 };
+
+function checklistIcon(status: ChecklistItemRow['status']) {
+  if (status === 'completed') return { source: Icon.CheckCircle, tintColor: Color.Green };
+  if (status === 'canceled') return { source: Icon.XMarkCircle, tintColor: Color.Red };
+  return { source: Icon.Circle, tintColor: Color.SecondaryText };
+}
 
 /** Checklist lines for a to-do, as a standard list index. */
 export default function ChecklistItemsList({ todo, parentRefresh }: ChecklistItemsListProps) {
@@ -39,8 +45,11 @@ function ChecklistItemsBody({ todo, parentRefresh }: ChecklistItemsListProps) {
   }
 
   const items = data ?? [];
-  const openCount = items.filter((i) => !i.completed).length;
-  const doneCount = items.length - openCount;
+  const openCount = items.filter((i) => i.status === 'open').length;
+  const doneCount = items.filter((i) => i.status === 'completed').length;
+  const canceledCount = items.filter((i) => i.status === 'canceled').length;
+  const subtitleParts = [`${openCount} open`, `${doneCount} done`];
+  if (canceledCount) subtitleParts.push(`${canceledCount} canceled`);
 
   return (
     <List
@@ -50,17 +59,19 @@ function ChecklistItemsBody({ todo, parentRefresh }: ChecklistItemsListProps) {
       filtering
     >
       {items.length > 0 ? (
-        <List.Section title="Checklist" subtitle={`${openCount} open · ${doneCount} done`}>
+        <List.Section title="Checklist" subtitle={subtitleParts.join(' · ')}>
           {items.map((item) => (
             <List.Item
               key={item.id}
               title={item.title}
-              icon={
-                item.completed
-                  ? { source: Icon.CheckCircle, tintColor: Color.Green }
-                  : { source: Icon.Circle, tintColor: Color.SecondaryText }
+              icon={checklistIcon(item.status)}
+              accessories={
+                item.status === 'completed'
+                  ? [{ tag: { value: 'Done', color: Color.Green } }]
+                  : item.status === 'canceled'
+                    ? [{ tag: { value: 'Canceled', color: Color.Red } }]
+                    : undefined
               }
-              accessories={item.completed ? [{ tag: { value: 'Done', color: Color.Green } }] : undefined}
               actions={
                 <ActionPanel>
                   <ActionPanel.Section title={item.title}>
