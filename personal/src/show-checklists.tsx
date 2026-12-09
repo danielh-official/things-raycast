@@ -11,5 +11,5 @@ export default function Command() {
     return <DatabaseRequiredView feature="Show Checklists" />;
   }
 
-  return <TodoList commandListName="anytime" loadTodos={loadOpenChecklistTodos} />;
+  return <TodoList commandListName="anytime" loadTodos={loadOpenChecklistTodos} forceViewItems />;
 }

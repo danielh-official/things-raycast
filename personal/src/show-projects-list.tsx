@@ -11,5 +11,5 @@ export default function Command() {
     return <DatabaseRequiredView feature="Show Projects List" />;
   }
 
-  return <TodoList commandListName="anytime" loadTodos={loadOpenProjects} />;
+  return <TodoList commandListName="anytime" loadTodos={loadOpenProjects} forceViewItems />;
 }

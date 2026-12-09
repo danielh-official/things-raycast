@@ -39,6 +39,8 @@ type TodoListProps = {
   getSection?: (todo: Todo) => TodoSection;
   /** Preferred section key order when using `getSection`. */
   sectionOrder?: string[];
+  /** Always offer View Items (e.g. Show Checklists before progress meta loads). */
+  forceViewItems?: boolean;
 };
 
 type Section = { title?: string; todos: Todo[] };
@@ -111,6 +113,7 @@ export default function TodoList({
   dateGroupOrder = 'asc',
   getSection,
   sectionOrder,
+  forceViewItems,
 }: TodoListProps) {
   const preferences = getPreferenceValues<Preferences>();
   const paginated = !!loadTodosPage;
@@ -343,6 +346,7 @@ export default function TodoList({
               tags={tags}
               lists={lists}
               progress={progressById?.[todo.id]}
+              forceViewItems={forceViewItems}
             />
           ));
         }
@@ -359,6 +363,7 @@ export default function TodoList({
                 tags={tags}
                 lists={lists}
                 progress={progressById?.[todo.id]}
+                forceViewItems={forceViewItems}
               />
             ))}
           </List.Section>

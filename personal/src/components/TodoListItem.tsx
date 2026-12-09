@@ -40,6 +40,7 @@ type TodoListItemProps = {
   tags?: string[];
   lists?: TList[];
   progress?: ProgressCounts;
+  forceViewItems?: boolean;
 };
 
 export default function TodoListItem({
@@ -51,6 +52,7 @@ export default function TodoListItem({
   tags,
   lists,
   progress,
+  forceViewItems,
 }: TodoListItemProps) {
   const keywords = [
     todo.name,
@@ -128,6 +130,9 @@ export default function TodoListItem({
           loadTodos={loadTodos}
           lists={lists}
           tags={tags}
+          viewChecklistItems={Boolean(
+            forceViewItems || (progress && progress.total > 0 && !todo.isProject),
+          )}
         />
       }
     />
