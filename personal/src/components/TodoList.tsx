@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
 import { getListTodos, getCollections } from '../api';
+import { loadProgressForTodos } from '../db/progress';
 import { getLocalToday } from '../helpers';
 import { plural } from '../utils';
 
@@ -137,18 +138,37 @@ export default function TodoList({
   const isLoading = paginated ? paged.isLoading : cached.isLoading;
   const error = paginated ? paged.error : cached.error;
   const pagination = paginated ? paged.pagination : undefined;
-  const refreshTodos = () => {
-    if (paginated) {
-      paged.revalidate();
-      return Promise.resolve();
-    }
-    return cached.mutate();
-  };
 
   const todos = useMemo(
     () => (filterTodos ? loadedTodos?.filter(filterTodos) : loadedTodos),
     [loadedTodos, filterTodos],
   );
+
+  const progressIdsKey = useMemo(() => (todos?.length ? todos.map((t) => t.id).sort().join(',') : ''), [todos]);
+
+  const { data: progressById, revalidate: revalidateProgress } = useCachedPromise(
+    async (idsKey: string) => {
+      if (!idsKey || !todos?.length) return {};
+      try {
+        return await loadProgressForTodos(todos);
+      } catch {
+        return {};
+      }
+    },
+    [progressIdsKey],
+    { execute: preferences.useUnofficialApi && !!progressIdsKey },
+  );
+
+  const refreshTodos = async () => {
+    if (paginated) {
+      await paged.revalidate();
+    } else {
+      await cached.mutate();
+    }
+    if (preferences.useUnofficialApi) {
+      await revalidateProgress();
+    }
+  };
 
   const { data: collections } = useCachedPromise(() => getCollections('tagsWithHierarchy', 'lists'), [], {
     execute: !!todos,
@@ -322,6 +342,7 @@ export default function TodoList({
               displayActivationDates={displayActivationDates}
               tags={tags}
               lists={lists}
+              progress={progressById?.[todo.id]}
             />
           ));
         }
@@ -337,6 +358,7 @@ export default function TodoList({
                 displayActivationDates={displayActivationDates}
                 tags={tags}
                 lists={lists}
+                progress={progressById?.[todo.id]}
               />
             ))}
           </List.Section>

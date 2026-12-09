@@ -24,6 +24,8 @@ Commands are always registered; if **Read directly from Things database** is off
 
 `reminderTime` is packed as `hour<<26 | minute<<20` (things.py). Periods: Morning 12 am–11:59 am, Afternoon 12 pm–3:59 pm, Evening 4:00 pm–7:59 pm, Night 8:00 pm–11:59 pm. Same DB gate as the Now/Evening commands.
 
-## Related (done without the DB)
+## Related
 
 **Show Undated List** (`personal/`, AppleScript path): Anytime where `activationDate` is empty — that is “no When date,” which still allows a deadline. Implemented without database access.
+
+**Progress circles** (`personal/` enrichment on list rows): project and checklist rings need the DB for completed/total counts. When **Read directly from Things database** is off, rings are omitted and lists still work.
