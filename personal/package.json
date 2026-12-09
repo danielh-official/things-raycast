@@ -69,6 +69,20 @@
       "subtitle": "Things (Requires DB)",
       "description": "Today to-dos with a reminder time, sectioned Morning / Afternoon / Evening / Night (needs database access).",
       "mode": "view"
+    },
+    {
+      "name": "show-projects-list",
+      "title": "Show Projects List",
+      "subtitle": "Things (Requires DB)",
+      "description": "Open projects with completion rings and deadline pace (needs database access).",
+      "mode": "view"
+    },
+    {
+      "name": "show-checklists",
+      "title": "Show Checklists",
+      "subtitle": "Things (Requires DB)",
+      "description": "Open to-dos that have a checklist, with completion rings and deadline pace (needs database access).",
+      "mode": "view"
     }
   ],
   "preferences": [
