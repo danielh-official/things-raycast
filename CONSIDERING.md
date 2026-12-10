@@ -8,7 +8,7 @@
 - [x] Show Last Created List — in `personal/` (grouped by creation day, oldest first; excludes future When)
 - [x] Show Logbook List — in `personal/` (grouped by logged day, newest first; SQL pagination, Requires DB)
 - [x] Show Anytime (W/ No Start Date) List — in `personal/`
-- [x] Show Deadlines List — moved to `modification/` (upstream candidate)
+- [x] Show Deadlines List — merged upstream (removed from `modification/`)
 - [x] Show Links List — in `personal/` (group by URL path; detail: sublinks + tasks by list)
 - [x] Show Today (Now) List / Show Today (This Evening) List — in `personal/` (`startBucket`; gated on DB preference)
 - [x] Show Today (W/ / W/o Reminder Times) List — in `personal/` (`reminderTime` + sections; gated on DB preference)
