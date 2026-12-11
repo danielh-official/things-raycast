@@ -10,6 +10,7 @@ type ProjectContentRow = {
   id: string;
   name: string;
   type: number;
+  headingId: string | null;
   deadline: number | null;
   startDate: number | null;
   nextInstanceStartDate: number | null;
@@ -87,7 +88,7 @@ function mapTodo(row: ProjectContentRow, project: { id: string; name: string }):
 
 /**
  * Open to-dos in a project, sectioned by Things headers (`TMTask.type = 2`).
- * Order follows project `"index"` (headers start a new section).
+ * Ungrouped to-dos first, then one section per header, each in `"index"` order.
  */
 export async function loadProjectItemSections(
   projectId: string,
@@ -101,6 +102,7 @@ export async function loadProjectItemSections(
       t.uuid as id,
       t.title as name,
       t.type,
+      t.heading as headingId,
       t.deadline,
       t.startDate,
       NULLIF(t.rt1_nextInstanceStartDate, ${NEXT_INSTANCE_PLACEHOLDER}) as nextInstanceStartDate,
@@ -116,7 +118,11 @@ export async function loadProjectItemSections(
     FROM TMTask t
     LEFT JOIN TMArea a ON a.uuid = t.area
     WHERE
-      t.project = '${sqlEscape(projectId)}'
+      -- To-dos under a heading have project NULL and heading = header uuid.
+      (
+        t.project = '${sqlEscape(projectId)}'
+        OR t.heading IN (SELECT h.uuid FROM TMTask h WHERE h.project = '${sqlEscape(projectId)}' AND h.type = 2 AND h.trashed = 0)
+      )
       AND t.trashed = 0
       AND (
         t.type = 2
@@ -132,24 +138,16 @@ export async function loadProjectItemSections(
   );
 
   const project = { id: projectId, name: projectName };
-  const sections: ProjectItemSection[] = [];
-  let current: ProjectItemSection = { key: 'ungrouped', title: undefined, todos: [] };
-
+  // Ungrouped to-dos first (as in Things), then each header with its to-dos; rows are already in "index" order.
+  const ungrouped: ProjectItemSection = { key: 'ungrouped', title: undefined, todos: [] };
+  const headers = new Map<string, ProjectItemSection>();
   for (const row of rows) {
-    if (row.type === 2) {
-      if (current.todos.length > 0 || current.title !== undefined) {
-        sections.push(current);
-      }
-      current = { key: row.id, title: row.name, todos: [] };
-      continue;
-    }
-    current.todos.push(mapTodo(row, project));
+    if (row.type === 2) headers.set(row.id, { key: row.id, title: row.name, todos: [] });
+  }
+  for (const row of rows) {
+    if (row.type === 2) continue;
+    (headers.get(row.headingId ?? '') ?? ungrouped).todos.push(mapTodo(row, project));
   }
 
-  if (current.todos.length > 0 || current.title !== undefined) {
-    sections.push(current);
-  }
-
-  // Drop empty trailing header-only sections with no todos (keep headers that have items).
-  return sections.filter((s) => s.todos.length > 0);
+  return [ungrouped, ...headers.values()].filter((s) => s.todos.length > 0);
 }

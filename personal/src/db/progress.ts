@@ -31,12 +31,14 @@ export async function loadProgressForTodos(todos: Todo[]): Promise<Record<string
     queries.push(
       executeSQL<{ id: string; completed: number; total: number }>(
         dbPath,
-        `SELECT project as id,
-          SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) as completed,
-          SUM(CASE WHEN status IN (0, 3) THEN 1 ELSE 0 END) as total
-         FROM TMTask
-         WHERE project IN (${inClause(projectIds)}) AND type = 0 AND trashed = 0 AND status IN (0, 3)
-         GROUP BY project`,
+        // To-dos under a heading have project NULL; resolve via the header's project.
+        `SELECT COALESCE(t.project, h.project) as id,
+          SUM(CASE WHEN t.status = 3 THEN 1 ELSE 0 END) as completed,
+          SUM(CASE WHEN t.status IN (0, 3) THEN 1 ELSE 0 END) as total
+         FROM TMTask t
+         LEFT JOIN TMTask h ON h.uuid = t.heading
+         WHERE COALESCE(t.project, h.project) IN (${inClause(projectIds)}) AND t.type = 0 AND t.trashed = 0 AND t.status IN (0, 3)
+         GROUP BY COALESCE(t.project, h.project)`,
       ).then((rows) => {
         for (const row of rows) {
           if (row.total > 0) result[row.id] = { completed: row.completed, total: row.total };
