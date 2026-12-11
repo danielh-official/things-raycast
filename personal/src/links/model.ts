@@ -59,11 +59,16 @@ export function filterTodosBySmartList<T extends { id: string }>(
   return todos.filter((todo) => classifyTodo(todo.id, membership) === filter);
 }
 
-// http(s) raw URLs and markdown (url) targets.
-const RAW_URL_RE = /\bhttps?:\/\/[^\s<>"'`)\]]+/gi;
-const MARKDOWN_URL_RE = /\[[^\]]*]\(\s*(https?:\/\/[^)\s]+)\s*\)/gi;
+// Raw URLs and markdown (url) targets with any `scheme://` (http(s), things:///, obsidian://, …).
+const RAW_URL_RE = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`)\]]+/gi;
+const MARKDOWN_URL_RE = /\[[^\]]*]\(\s*([a-z][a-z0-9+.-]*:\/\/[^)\s]+)\s*\)/gi;
 
-/** Pull unique http(s) URLs from title/notes text (order preserved). */
+/** True for http(s) hrefs (open in browser); false for app URL schemes like things:///. */
+export function isWebHref(href: string): boolean {
+  return /^https?:/i.test(href);
+}
+
+/** Pull unique `scheme://` URLs from title/notes text (order preserved). */
 export function extractUrls(text: string): string[] {
   if (!text) return [];
   const found: string[] = [];
@@ -108,7 +113,15 @@ export function normalizeUrl(raw: string): NormalizedUrl | null {
   } catch {
     return null;
   }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    // App URL schemes: group under the scheme (e.g. `things:`), keep the original href to open.
+    const scheme = parsed.protocol.toLowerCase();
+    const segments = [parsed.hostname, ...parsed.pathname.split('/')].map((x) => x.trim()).filter(Boolean);
+    const search = parsed.search;
+    // Bare `things:///` is the scheme node itself.
+    const key = segments.length || search ? `${scheme}/${segments.join('/')}${search}` : scheme;
+    return { href: parsed.href, key, host: scheme, pathSegments: segments };
+  }
 
   const host = parsed.hostname.toLowerCase();
   const displayHost = host.replace(/^www\./, '');
@@ -170,6 +183,8 @@ function collectLeaves(todos: LinkTodoRef[]): Map<string, LeafEntry> {
 function hrefForKey(key: string, leaves: Map<string, LeafEntry>): string {
   const leaf = leaves.get(key);
   if (leaf) return leaf.href;
+  // Scheme group/path node (e.g. `things:` or `things:/show`): opening the scheme launches its app.
+  if (/^[a-z][a-z0-9+.-]*:/.test(key)) return key.split('/')[0]!;
   return key.includes('/') ? `https://${key}` : `https://${key}/`;
 }
 

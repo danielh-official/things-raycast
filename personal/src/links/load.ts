@@ -20,7 +20,7 @@ export type LinksData = {
 
 /**
  * Open non-project to-dos (name + notes) plus smart-list id membership via JXA.
- * Filters to items whose name or notes contain "http" to cut payload size; model
+ * Filters to items whose name or notes contain "://" to cut payload size; model
  * still validates real URLs.
  */
 export async function loadLinksData(): Promise<LinksData> {
@@ -44,7 +44,7 @@ export async function loadLinksData(): Promise<LinksData> {
     if (props.status !== 'open' || props.pcls === 'project' || trashIds.has(props.id)) return out;
     const name = props.name || '';
     const notes = props.notes || '';
-    if (!name.includes('http') && !notes.includes('http')) return out;
+    if (!name.includes('://') && !notes.includes('://')) return out;
 
     let areaTags = '';
     const areaRef = props.area;

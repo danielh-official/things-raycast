@@ -27,6 +27,35 @@ describe('normalizeUrl', () => {
   });
 });
 
+describe('app URL schemes', () => {
+  it('extracts, groups under the scheme and keeps the original href', () => {
+    const todos = [
+      { id: '1', name: 'A', notes: 'Open things:///show?id=abc and [vault](obsidian://open?vault=x).' },
+      { id: '2', name: 'B', notes: 'things:///show?id=def' },
+    ];
+    expect(extractUrls(todos[0].notes)).toEqual(['obsidian://open?vault=x', 'things:///show?id=abc']);
+    expect(buildDomainRows(todos).map((r) => [r.key, r.todoCount])).toEqual([
+      ['things:', 2],
+      ['obsidian:', 1],
+    ]);
+    const detail = buildLinkDetail('things:', todos)!;
+    expect(detail.sublinks.map((l) => [l.key, l.href])).toEqual([
+      ['things:/show?id=abc', 'things:///show?id=abc'],
+      ['things:/show?id=def', 'things:///show?id=def'],
+    ]);
+    expect(extractUrls('note: nothing here')).toEqual([]);
+  });
+
+  it('keeps bare scheme links like things:/// and bear:///', () => {
+    const todos = [{ id: '1', name: 'Test', notes: '- bear:///\n- things:///' }];
+    expect(buildDomainRows(todos).map((r) => [r.key, r.href])).toEqual([
+      ['bear:', 'bear:///'],
+      ['things:', 'things:///'],
+    ]);
+    expect(buildLinkDetail('things:', todos)!.todoIds).toEqual(['1']);
+  });
+});
+
 describe('buildDomainRows', () => {
   it('lists one flat row per domain', () => {
     const domains = buildDomainRows([

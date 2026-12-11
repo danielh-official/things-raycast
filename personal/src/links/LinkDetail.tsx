@@ -10,6 +10,7 @@ import {
   SMART_LIST_TITLES,
   buildLinkDetail,
   groupTodosBySmartList,
+  isWebHref,
   plural,
   type LinkRow,
 } from './model';
@@ -90,7 +91,11 @@ function SublinkItem({ link, data, revalidate }: { link: LinkRow; data: LinksDat
             icon={Icon.ArrowRight}
             target={<LinkDetail nodeKey={link.key} data={data} revalidate={revalidate} />}
           />
-          <Action.OpenInBrowser url={link.href} />
+          {isWebHref(link.href) ? (
+            <Action.OpenInBrowser url={link.href} />
+          ) : (
+            <Action.Open title="Open Link" target={link.href} />
+          )}
           <Action.CopyToClipboard title="Copy URL" content={link.href} />
         </ActionPanel>
       }

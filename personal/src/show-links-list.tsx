@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import ErrorView from './components/ErrorView';
 import { LinkDetail } from './links/LinkDetail';
 import { loadLinksData } from './links/load';
-import { buildDomainRows, plural } from './links/model';
+import { buildDomainRows, isWebHref, plural } from './links/model';
 
 export default function Command() {
   const { data, isLoading, error, revalidate } = useCachedPromise(loadLinksData);
@@ -31,7 +31,11 @@ export default function Command() {
                 icon={Icon.ArrowRight}
                 target={<LinkDetail nodeKey={domain.key} data={data!} revalidate={revalidate} />}
               />
-              <Action.OpenInBrowser url={domain.href} />
+              {isWebHref(domain.href) ? (
+                <Action.OpenInBrowser url={domain.href} />
+              ) : (
+                <Action.Open title="Open Link" target={domain.href} />
+              )}
               <Action.CopyToClipboard title="Copy URL" content={domain.href} />
               <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={() => revalidate()} />
             </ActionPanel>
