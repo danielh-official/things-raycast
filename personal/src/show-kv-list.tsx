@@ -11,7 +11,6 @@ import { buildFieldRows, kvRefsFromTodos, normalizeKvPrefs, plural } from './kv/
 import { SearchInThings } from './kv/SearchInThings';
 import {
   filterTodosBySmartList,
-  groupTodosBySmartList,
   SMART_LIST_SECTION_ORDER,
   SMART_LIST_TITLES,
   type SmartListFilter,
@@ -52,9 +51,8 @@ function KvList() {
       other: 0,
     };
     if (!data) return counts;
-    const grouped = groupTodosBySmartList(data.todos, data.membership);
     for (const list of SMART_LIST_SECTION_ORDER) {
-      counts[list] = grouped[list].length;
+      counts[list] = filterTodosBySmartList(data.todos, data.membership, list).length;
     }
     return counts;
   }, [data]);

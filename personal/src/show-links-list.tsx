@@ -9,7 +9,6 @@ import { loadLinksData } from './links/load';
 import {
   buildDomainRows,
   filterTodosBySmartList,
-  groupTodosBySmartList,
   isWebHref,
   plural,
   SMART_LIST_TITLES,
@@ -26,7 +25,16 @@ export default function Command() {
     () => (data ? { ...data, todos: filterTodosBySmartList(data.todos, data.membership, statusFilter) } : undefined),
     [data, statusFilter],
   );
-  const counts = useMemo(() => (data ? groupTodosBySmartList(data.todos, data.membership) : undefined), [data]);
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        STATUS_FILTERS.map((list) => [
+          list,
+          data ? filterTodosBySmartList(data.todos, data.membership, list).length : 0,
+        ]),
+      ) as Record<(typeof STATUS_FILTERS)[number], number>,
+    [data],
+  );
   const domains = useMemo(() => (filteredData ? buildDomainRows(filteredData.todos) : []), [filteredData]);
 
   if (error) {
@@ -47,7 +55,7 @@ export default function Command() {
           {STATUS_FILTERS.map((list) => (
             <List.Dropdown.Item
               key={list}
-              title={`${SMART_LIST_TITLES[list]} (${counts?.[list].length ?? 0})`}
+              title={`${SMART_LIST_TITLES[list]} (${counts[list]})`}
               value={list}
               icon={listItems[list].icon}
             />

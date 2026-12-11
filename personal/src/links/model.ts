@@ -49,14 +49,18 @@ export function classifyTodo(id: string, membership: ListMembership): SmartList 
 /** Dropdown value for smart-list filters (`all` = no filter). */
 export type SmartListFilter = 'all' | SmartList;
 
-/** Keep to-dos whose exclusive smart-list bucket matches `filter` (`all` keeps everything). */
+/**
+ * Keep to-dos whose exclusive smart-list bucket matches `filter` (`all` keeps everything).
+ * Anytime also keeps Today to-dos, as Things' Anytime list does.
+ */
 export function filterTodosBySmartList<T extends { id: string }>(
   todos: T[],
   membership: ListMembership,
   filter: SmartListFilter,
 ): T[] {
   if (filter === 'all') return todos;
-  return todos.filter((todo) => classifyTodo(todo.id, membership) === filter);
+  const matches = filter === 'anytime' ? ['anytime', 'today'] : [filter];
+  return todos.filter((todo) => matches.includes(classifyTodo(todo.id, membership)));
 }
 
 // Raw URLs and markdown (url) targets with any `scheme://` (http(s), things:///, obsidian://, …).
