@@ -19,7 +19,7 @@ export type LinksData = {
 };
 
 /**
- * Open non-project to-dos (name + notes) plus smart-list id membership via JXA.
+ * Open non-project to-dos (name + notes), excluding Upcoming, plus smart-list id membership via JXA.
  * Filters to items whose name or notes contain "://" to cut payload size; model
  * still validates real URLs.
  */
@@ -37,11 +37,13 @@ export async function loadLinksData(): Promise<LinksData> {
     someday: listIds('TMSomedayListSource'),
   };
   const trashIds = new Set(listIds('TMTrashListSource'));
+  // Later start dates (Upcoming) are left out of the links list.
+  const upcomingIds = new Set(membership.upcoming);
   const fmt = ${formatLocalDateJxa};
 
   const todos = things.toDos().reduce((out, todo) => {
     const props = todo.properties();
-    if (props.status !== 'open' || props.pcls === 'project' || trashIds.has(props.id)) return out;
+    if (props.status !== 'open' || props.pcls === 'project' || trashIds.has(props.id) || upcomingIds.has(props.id)) return out;
     const name = props.name || '';
     const notes = props.notes || '';
     if (!name.includes('://') && !notes.includes('://')) return out;
